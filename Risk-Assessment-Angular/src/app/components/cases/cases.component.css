@@ -1,0 +1,128 @@
+.rejectedSection {
+    padding-top: 2.73vw;
+    padding-left: 2.73vw;
+    padding-right: 1.52vw;
+    max-height: 37.64vw;
+    overflow-y: auto;
+}
+
+.rejectedQuesDiv {
+    background-color: #A5DCE5;
+    padding: 1.21vw;
+    border-radius: 0.30vw;
+}
+
+.innerDiv {
+    background-color: #fff;
+    padding: 0.607vw;
+    border-radius: 0.18vw;
+    cursor: pointer;
+}
+
+.noCaseMsg {
+    font-size: .9vw;
+}
+
+.rejectedLabel {
+    font-weight: normal;
+    margin-bottom: 0.607vw;
+    padding-left: 0vw;
+    padding-right: 0vw;
+    font-size: 0.9vw;
+}
+
+.reopenBtn {
+    text-align: right;
+}
+
+.createdOn {
+    text-align: right;
+    /* font-size:.85vw; */
+    font-size: .95vw;
+}
+
+.quesNo {
+    /* color: #d29822!important; */
+    
+    font-weight: normal;
+    /* font-size:.85vw; */
+    font-size: .95vw;
+}
+
+.boldTxt {
+    font-weight: normal;
+}
+
+.caseDesc {
+    /* font-size:.85vw; */
+    font-size: .95vw;
+}
+
+.caseType {
+    font-size: 0.79vw;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.statusSec {
+    text-align: right;
+}
+
+.statusSec button,
+.statusSec label {
+    display: inline-block;
+}
+
+.statusSec button.arabicAlign,
+.statusSec label.arabicAlign {
+    display: flex;
+}
+
+.statusSec label {
+    /* margin-right: .91vw; */
+}
+
+.statusSec label.arabicAlign {
+    /* margin-right: 0vw;
+    margin-left: .91vw; */
+}
+
+.statusSec button {
+    background-color: #ad833b !important;
+    border: none;
+    /* font-size:.85vw; */
+    font-size: .95vw;
+    padding-left: 1.21vw;
+    padding-right: 1.21vw;
+}
+
+.rightAlign {
+    text-align: right;
+}
+
+.arabicAlign {
+    display: flex;
+    flex-direction: row-reverse;
+}
+
+.spanLabel {
+    min-width: 4.857vw;
+}
+
+.statusSec.arabicAlign .spanLabel {
+    min-width: 2.73vw;
+}
+
+.arabicRowAlign {
+    flex-direction: row;
+    display: flex;
+}
+
+.createdOn.arabicAlign {
+    text-align: left;
+    flex-direction: row-reverse !important;
+    display: inline-block;
+    direction: rtl;
+}

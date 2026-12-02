@@ -1,0 +1,542 @@
+.fine-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem
+}
+
+.select-title {
+    margin-bottom: 1rem;
+}
+
+.fine-card {
+    background: #A5DCE5;
+    border-radius: .2rem;
+    padding: 1.1rem;
+    position: relative
+}
+
+.card-checkbox {
+    position: absolute;
+    top: .4rem;
+    left: .4rem
+}
+
+.card-checkbox input {
+    width: 1, 2rem;
+    height: 1.2rem;
+}
+
+.index-circle {
+    display: inline-flex;
+    height: 40px;
+    width: 40px;
+    min-width: 40px;
+    flex-shrink: 0;
+    background: #5AC4B8;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    margin-right: .8rem;
+    line-height: 1
+}
+
+.action-item-header {
+    display: flex;
+    align-items: center;
+    padding-bottom: .6rem
+}
+
+.ai-pair {
+    display: flex;
+    gap: 1rem;
+    margin: .5rem 0
+}
+
+.ai-key {
+    min-width: 8rem;
+}
+
+.ai-val {
+    flex: 1
+}
+
+.fine-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .8rem;
+    margin-top: .8rem
+}
+
+@media(min-width:901px) {
+    .fine-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+.fine-field {
+    display: flex;
+    flex-direction: column
+}
+
+.fine-field label {
+    margin-bottom: .4rem
+}
+
+.form-control {
+    padding: .6rem;
+    border: 1px solid #ddd;
+    border-radius: 4px
+}
+
+.file-wrap input[type=file] {
+    width: 100%
+}
+
+.appeal-form {
+    margin-top: 2.2rem
+}
+
+.appeal-tabs {
+    display: flex;
+    gap: 1rem;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: .5rem 1rem;
+    overflow: auto;
+    margin-top: 1rem;
+}
+
+.appeal-tabs .tab {
+    background: transparent;
+    border: none;
+    padding: .5rem 0;
+    cursor: pointer
+}
+
+.appeal-tabs .tab.active {
+    border-bottom: 3px solid #000;
+}
+
+.tab-panel {
+    padding: 1rem 0
+}
+
+.row {
+    margin-bottom: 1rem
+}
+
+.two-cols {
+    display: flex;
+    gap: 1rem
+}
+
+.two-cols .form-control {
+    width: 100%
+}
+
+.form-actions {
+    display: flex;
+    gap: .6rem;
+    margin-top: 1rem
+}
+
+.btn {
+    padding: .6rem 1rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background: #fff;
+    cursor: pointer
+}
+
+.btn.next {
+    background: #000;
+    color: #fff;
+    border-color: #000
+}
+
+.btn.init {
+    background: #0d6efd;
+    color: #fff;
+    border-color: #0d6efd
+}
+
+.nextButton {
+    padding-left: 3.64vw;
+    padding-right: 3.64vw;
+    font-size: .95vw;
+    float: right;
+    margin-right: 1.21vw;
+}
+
+.action-plan-page {
+    margin-bottom: 40px;
+    float: left;
+    width: 100%;
+}
+
+
+/* Tabs */
+.tabs-wrap {
+    border-bottom: 1px solid #d7dbe0;
+    margin-bottom: 24px;
+}
+
+.tabs {
+    display: flex;
+    gap: 28px;
+    align-items: flex-end;
+}
+
+.tabs button {
+    background: none;
+    border: 0;
+    padding: 14px 6px 10px 6px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 15px;
+    position: relative;
+    outline: none;
+}
+
+.tabs button:hover {
+    color: var(--nav-blue)
+}
+
+.tabs button.active {
+    color: var(--nav-blue)
+}
+
+.tabs button.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 4px;
+}
+
+/* Form container */
+form {
+    padding: 2px 0 40px
+}
+
+section {
+    padding-top: 18px
+}
+
+label {
+    display: block;
+    font-size: 1rem;
+    color: #6b7280;
+    margin-bottom: 8px
+}
+
+.field {
+    margin-bottom: 18px
+}
+
+.full {
+    width: 100%
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px
+}
+
+.grid-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 12px
+}
+
+input[type='text'],
+input[type='date'],
+.fake-input,
+textarea {
+    background: #EDF6FF;
+    border: 0;
+    padding: 1rem;
+    border-radius: 3px;
+    width: 100%;
+    font-size: 1rem;
+    color: #0f172a;
+    box-shadow: none;
+    resize: vertical;
+    min-height: 44px;
+}
+
+.fake-input {
+    min-height: 56px
+}
+
+textarea {
+    min-height: 120px
+}
+
+/* Date input wrapper to show calendar icon */
+.date-wrapper {
+    position: relative
+}
+
+.date-wrapper input[type='date'] {
+    padding-left: 44px
+}
+
+.date-wrapper .cal-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+/* Checkboxes row */
+.checkbox-row {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-top: 6px
+}
+
+.check {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    color: #6b7280;
+}
+
+.check input {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    border: 1.6px solid #d1d5db;
+    display: inline-block;
+    position: relative
+}
+
+.check input:checked {
+    background: #0b2f66;
+    border-color: #0b2f66
+}
+
+.check input:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 6px;
+    height: 10px;
+    border: 2px solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg)
+}
+
+.muted-note {
+    font-size: .8rem;
+    color: #6b7280;
+}
+
+
+.guidelines ul {
+    padding-left: 20px
+}
+
+.guidelines li {
+    margin: 10px 0;
+    color: #222;
+    font-size: .9rem
+}
+
+.guidelines a {
+    color: var(--accent);
+    text-decoration: underline
+}
+
+.sig-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start
+}
+
+h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: #000C5A;
+    text-align: left;
+    padding: 0;
+}
+.visually-hidden-file-input {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.upload-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 3px;
+  padding: 12px 16px;
+  background: #EDF6FF;
+  box-shadow: none;
+  cursor: pointer;
+  width: 100%;
+  gap: 12px;
+}
+.docshow{
+    border:none;
+    background: none;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    background: transparent;
+    bottom: 0;
+    color: transparent;
+    cursor: pointer;
+    height: auto;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: auto;
+}
+.plan-buttons-container {
+    display: flex;
+    margin-top: 0.2vw;
+}
+.plan-button {
+    border: none;
+    background-color: transparent;
+    font-weight: normal;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.file-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.del-icon {
+  cursor: pointer;
+  margin-right: 5vw;
+  height: 10px;
+}
+/* Appeal card: title, then Violation / Article / Reference, then the action item list */
+.appeal-title {
+    font-weight: bold;
+    padding-bottom: .6rem;
+}
+
+.violation-details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: .75rem;
+    row-gap: .35rem;
+    margin-bottom: 1rem;
+}
+
+.violation-details .detail-row {
+    display: contents;
+}
+
+.violation-details .detail-label {
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.violation-details .detail-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.action-items-list {
+    margin-bottom: .6rem;
+}
+
+.action-item-row {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    margin-bottom: .6rem;
+}
+
+.action-item-row .index-circle {
+    margin: 0;
+}
+
+.action-item-text {
+    flex: 1;
+    min-width: 0;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.action-item-text .clause-number {
+    font-weight: bold;
+    margin-top: .2rem;
+}
+
+/* Current warning badge at the top of each appeal card (same red as the enforcement page) */
+.appeal-warning {
+    text-align: center;
+    margin-bottom: 0.75rem;
+}
+.appeal-warning-badge {
+    display: inline-block;
+    background: #df1831;
+    color: #fff;
+    padding: 0.4rem 1rem;
+    border-radius: 0.2vw;
+    font-weight: bold;
+}
+
+/* Violation number circle (dark navy) with the details and action items beside it (same as enforcement) */
+.violation-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+.violation-block.rtl {
+    direction: rtl;
+}
+.violation-body {
+    flex: 1;
+    min-width: 0;
+}
+.violation-circle {
+    background-color: #0A1E5E;
+    flex-shrink: 0;
+}
+
+/* Action item circles show Roman numerals; longer numerals widen into a pill */
+.roman-circle {
+    width: auto;
+    min-width: 2.5vw;
+    padding: 0 0.5vw;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+/* appeal circles are 40px: keep the Roman circle at least as wide as it is tall; spacing comes from the flex gap */
+.appeal-title + .violation-block .roman-circle,
+.roman-circle {
+    min-width: 40px;
+}
+.violation-block .index-circle {
+    margin: 0;
+}

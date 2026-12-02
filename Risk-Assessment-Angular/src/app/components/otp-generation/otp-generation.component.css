@@ -1,0 +1,53 @@
+button {
+    background-color: #B90B28;
+    border: none;
+    font-size:1.09vw;
+}
+
+input {
+    line-height: 2.1vw!important;
+    text-align: center;
+    font-size:.95vw;
+}
+
+.otpDiv {
+    background-color: #A7803D;
+    padding-top: 1.21vw;
+    padding-bottom: 1.21vw;
+    padding: 3.0357vw 1.82vw;
+    border-radius: 0.364vw;
+    margin-top:2.17vw;
+}
+
+.otpnotify {
+    background-color:rgb(107, 225, 186);
+    padding: 0.607vw 0.607vw;
+    font-size: 0.9vw;
+}
+
+.footerDiv {
+    position: absolute;
+    bottom: 0;
+}
+
+.logoImg {
+    padding-left: 0.30vw!important;
+}
+
+.otpBtn:hover {
+    background-color: #B90B28;
+}
+
+.rightTime {
+    text-align: right;
+    color: #fff;
+    margin-top: 0.18vw;
+    font-size: 1vw;
+}
+
+.otpNote {
+    text-align: center;
+    color: #fff;
+    font-size: 0.8vw;
+    font-style: italic;
+}

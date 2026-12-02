@@ -1,0 +1,105 @@
+<!-- Landing page shown as a blurred, non-clickable backdrop -->
+<div class="blurred-page" aria-hidden="true">
+  <div class="sticky-header">
+    <app-header></app-header>
+  </div>
+  <div class="container-fluid">
+    <div class="row dashboard-midpart">
+      <nav class="dashboardTabs">
+        <div class="nav nav-tabs executor-nav-tabs" role="tablist" [ngClass]="isArabic ? 'arabicNav' : ''">
+          <button class="nav-link active" type="button" role="tab" tabindex="-1">
+            <span *ngIf="!isArabic">Execution</span>
+            <span *ngIf="isArabic">التنفيذ</span>
+          </button>
+          <button class="nav-link" type="button" role="tab" tabindex="-1">
+            <span *ngIf="!isArabic">Action Plans</span>
+            <span *ngIf="isArabic">خطط العمل التصحيحية</span>
+          </button>
+          <button class="nav-link" type="button" role="tab" tabindex="-1">
+            <span *ngIf="!isArabic">Enforcement</span>
+            <span *ngIf="isArabic">إجراءات الإنفاذ</span>
+          </button>
+          <button class="nav-link" type="button" role="tab" tabindex="-1">
+            <span *ngIf="!isArabic">Fines</span>
+            <span *ngIf="isArabic">الغرامات</span>
+          </button>
+          <button class="nav-link" type="button" role="tab" tabindex="-1">
+            <span *ngIf="!isArabic">Appeal</span>
+            <span *ngIf="isArabic">التظلّمات</span>
+          </button>
+        </div>
+      </nav>
+      <div class="tab-content">
+        <div class="row dashboardBlock">
+          <div class="col-12">
+            <div class="row" [ngClass]="isArabic ? 'arabicAlign' : ''">
+              <div class="col-sm-2 col-md-3 padding-menu">
+                <div class="executionList">
+                  <ul>
+                    <li *ngFor="let item of executionList" [ngClass]="item.isActive ? 'active' : ''"
+                      [class.arabicAlign]="isArabic">
+                      <span class="stepNumber"><img [src]="item.img" alt="" /></span>
+                      <span class="stepText" *ngIf="!isArabic">{{ item.value }}</span>
+                      <span class="stepText" *ngIf="isArabic">{{ item.arabicValue }}</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-sm-10 col-md-9 assessment-right">
+                <div class="row" [ngClass]="isArabic ? 'arabicAlign' : ''">
+                  <div class="col-8 asessmentList">
+                    <label class="ques p-0" [ngClass]="isArabic ? 'rightAlign' : ''">
+                      <span *ngIf="!isArabic">Please select an Assessment :</span>
+                      <span *ngIf="isArabic">: يرجى اختيار تقييم</span>
+                    </label>
+                    <div class="ans-pnl">
+                      <select class="form-select" tabindex="-1" [ngClass]="isArabic ? 'rightAlign' : ''">
+                        <option value="">{{ isArabic ? 'اختر خياراً' : 'Select Option' }}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="startBtnDiv" [ngClass]="isArabic ? 'col-md-4' : 'offset-md-8 col-md-4'">
+                  <button type="button" class="btn-lg btn-primary ratButton rightBtn nextButton disabledBtn" tabindex="-1">
+                    <span *ngIf="!isArabic">START ASSESSMENT</span>
+                    <span *ngIf="isArabic">بدء التقييم</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footerDiv">
+    <app-footer></app-footer>
+  </div>
+</div>
+
+<!-- Popup: no close icon, backdrop click and Esc do nothing -->
+<div class="mismatch-overlay">
+  <div class="mismatch-modal" role="alertdialog" aria-modal="true" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+    <ng-container *ngIf="!isArabic">
+      <p class="mismatch-title">This service is only for the registered users, Please follow the below guidelines</p>
+      <p class="mismatch-text">
+        Kindly update your existing email ID registered with DIEZ under your company contact information with the
+        email ID registered with UAE pass. ( To update your email ID in DIEZ account, kindly follow the procedure
+        mentioned on this <a [href]="updateEmailLink" target="_blank" rel="noopener">link</a> or contact
+        <a href="mailto:{{ supportEmail }}">{{ supportEmail }}</a>)
+      </p>
+      <p class="mismatch-note">Once the Mail ID is updated, login is possible after a 24 to 48-hour waiting period.</p>
+    </ng-container>
+    <ng-container *ngIf="isArabic">
+      <p class="mismatch-title">هذه الخدمة مخصصة للمستخدمين المسجلين فقط، يرجى اتباع الإرشادات أدناه</p>
+      <p class="mismatch-text">
+        يرجى تحديث البريد الإلكتروني المسجل لدى DIEZ ضمن معلومات الاتصال بشركتك ليتطابق مع البريد الإلكتروني المسجل في
+        UAE PASS. (لتحديث بريدك الإلكتروني في حساب DIEZ، يرجى اتباع الإجراء المذكور في هذا
+        <a [href]="updateEmailLink" target="_blank" rel="noopener">الرابط</a> أو التواصل عبر
+        <a href="mailto:{{ supportEmail }}">{{ supportEmail }}</a>)
+      </p>
+      <p class="mismatch-note">بعد تحديث البريد الإلكتروني، يمكنك تسجيل الدخول بعد فترة انتظار من 24 إلى 48 ساعة.</p>
+    </ng-container>
+    <button type="button" class="mismatch-close" (click)="backToLogin()">{{ isArabic ? 'إغلاق' : 'Close' }}</button>
+  </div>
+</div>

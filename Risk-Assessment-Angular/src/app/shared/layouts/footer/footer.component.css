@@ -1,0 +1,34 @@
+.footerOpt {
+    padding-left: 0.607vw;
+    padding-right: 0.607vw;
+    padding-top: 0.364vw;
+    padding-bottom: 0.364vw;
+    font-size:.85vw;
+    letter-spacing: 0.04vw;
+    font-weight: 400;
+}
+
+.footerOpt a {
+    color: #414042!important;
+    text-decoration: none;
+}
+
+.footerTxt {
+    text-align: center;
+}
+
+.footerTxt a {
+    color: #414042!important;
+    text-decoration: none;
+    font-size:.85vw;
+    letter-spacing: 0.04vw;
+    font-weight: 400;
+}
+.footer-link-text{
+        font-family: 'Radikal Light';
+        letter-spacing: 0;
+}
+
+.footer-row-div{
+    padding: 0 12px;
+}

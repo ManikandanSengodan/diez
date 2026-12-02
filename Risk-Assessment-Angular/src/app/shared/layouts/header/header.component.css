@@ -1,0 +1,119 @@
+.logoutIcon {
+    margin-left: 0;
+    height: 1.05vw;
+    padding-right: 2px;
+
+}
+
+.divider {
+    margin-left: 0.607vw;
+}
+
+.logo img {
+    /* width: 2.97vw; */
+}
+
+.toppart {
+    align-items: center;
+    padding-top: .25rem;
+    padding-bottom: .25rem;
+}
+
+.user-link {
+    margin-bottom: 0;
+    display: flex;
+    font-size: xx-small !important;
+}
+
+.user-link li span {
+    font-family: 'Radikal Light';
+}
+
+.lang {
+    cursor: pointer;
+    color: #000C5A;
+    text-decoration: underline;
+}
+
+.lang:hover {
+    text-decoration: underline;
+}
+
+.homeLink {
+    /* margin-left: 4.25vw; */
+    margin-left: 1.82vw;
+    width: 16px;
+}
+
+.switch-entity {
+    margin-left: 15px;
+}
+
+.switch-entity-a {
+    color: #000C5A;
+    font-size: smaller;
+
+}
+
+ul.user-link li img {
+    margin-right: 0;
+}
+
+.dividerLang {
+    margin-left: 0.30vw !important;
+    margin-right: 0.30vw !important;
+}
+
+.amlSection {
+    width: 40%;
+    text-align: center;
+    color: #000;
+    /* color: #A7803D; */
+    /* font-size:1.09vw; */
+    font-size: 16px;
+    font-weight: 500;
+    padding: 0;
+}
+
+.homeIcon {
+    width: 1vw;
+    margin-right: -0.5vw;
+}
+
+.userProfileIcon {
+    height: 1.05vw;
+    padding-left: 12px;
+}
+
+.userName {
+    padding-right: 12px;
+    padding-left: 4px;
+    color: #000;
+}
+
+.Logout-Text {
+    color: #000;
+}
+
+.user-profile-wrapper {
+    margin-left: 22px;
+}
+
+.logout span {
+    cursor: pointer;
+}
+
+.customertype {
+    margin-left: 2rem;
+    background: #000C5A;
+    color: #fff;
+    padding: .4rem;
+    border-radius: .5rem;
+    font-size: .8rem;
+}
+.quesSection{
+    width: 30%;
+}
+.logo{
+    width: 30%;
+}

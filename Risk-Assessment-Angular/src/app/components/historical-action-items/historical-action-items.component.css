@@ -1,0 +1,27 @@
+.progressTracker {
+    font-size: .9vw;
+    max-height: 37.64vw;
+    overflow-y: auto;
+}
+
+.trackerTitle {
+    font-weight: normal;
+}
+
+
+.showTxt {
+    color: #000C5A !important;
+    font-weight: normal;
+    text-decoration: underline;
+    cursor: pointer;
+    border: none;
+    background-color: transparent;
+}
+
+.midAlign {
+    text-align: center;
+}
+
+.rightAlign {
+    text-align: right;
+}

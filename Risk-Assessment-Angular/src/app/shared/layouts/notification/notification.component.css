@@ -1,0 +1,28 @@
+.notification {
+    padding: 1.82vw;
+    font-size:1vw;
+    font-weight:bold;
+    text-align: center;
+}
+
+.notification p {
+    margin-bottom: 0.2vw;
+}
+
+.okayBtn {
+    text-align:center;
+}
+
+.okayBtn button, .okayBtn button:hover{
+    /* background-color: #B90B28; */
+    background-color: #000C5A;
+    border:none;
+    width: 6.07vw;
+    font-size: 1.04vw;
+}
+
+.okayBtn button.cancelBtn, .okayBtn button.cancelBtn:hover{
+    background-color: #6d6e71;
+    margin-right:1.21vw;
+    font-size: 1.04vw;
+}

@@ -1,0 +1,334 @@
+<div class="rightComp action-plan-page">
+  <div class="col-12 action-item-container">
+    <!-- Header -->
+    <div *ngIf="enforcementDetail && enforcementDetail.length===0" class="action-item-section-header mb-3"
+      [ngClass]="isArabic ? 'flex-row-reverse': 'flex-row'">
+
+      <span *ngIf="!isArabic"> No active enforcement found</span>
+      <span *ngIf="isArabic">لم يتم العثور على سجل للإجراءات التنفيذية</span>
+    </div>
+    <div *ngIf="enforcementDetail && enforcementDetail.length>0" class="action-item-section-header mb-3"
+      [ngClass]="isArabic ? 'flex-row-reverse': 'flex-row'">
+      <div>
+        <div *ngIf="!isArabic">
+          <span class="header-font">Assessment Name: </span>
+          <span class="font-radikal-light">{{ enforcementDetail[0]?.mde_assessmentaccount?.mde_name || enforcementDetail[0]?.mde_AssessmentEntity?.name }}</span>
+        </div>
+        <div *ngIf="isArabic" style="text-align: right; display: flex; justify-content: flex-start; gap: 5px;">
+          <span class="font-radikal-light">{{ enforcementDetail[0]?.mde_assessmentaccount?.mde_name || enforcementDetail[0]?.mde_AssessmentEntity?.name }}</span>
+          <span class="header-font">:اسم التقييم</span>
+        </div>
+        <div *ngIf="!isArabic">
+          <span class="header-font">Total Administrative Penalties: </span>
+          <span class="font-radikal-light">{{ totalAdministrativePenalties | number:'1.0-2' }} AED</span>
+        </div>
+        <div *ngIf="!isArabic">
+          <span class="header-font">Total Appealed Administrative Penalties: </span>
+          <span class="font-radikal-light">{{ totalAppealedPenalties | number:'1.0-2' }} AED</span>
+        </div>
+        <div *ngIf="isArabic" style="text-align: right; display: flex; justify-content: flex-start; gap: 5px;">
+          <span class="font-radikal-light">{{ totalAdministrativePenalties | number:'1.0-2' }} درهم</span>
+          <span class="header-font">:إجمالي الجزاءات الإدارية</span>
+        </div>
+        <div *ngIf="isArabic" style="text-align: right; display: flex; justify-content: flex-start; gap: 5px;">
+          <span class="font-radikal-light">{{ totalAppealedPenalties | number:'1.0-2' }} درهم</span>
+          <span class="header-font">:إجمالي الجزاءات الإدارية المتظلَّم منها</span>
+        </div>
+
+        <div *ngIf="!isArabic">
+          <span class="header-font">Inspection: </span>
+          <span class="font-radikal-light">{{ enforcementDetail[0]?.mde_InspectionPlan?.mde_name }}</span>
+        </div>
+        <div *ngIf="isArabic" style="text-align: right; display: flex; justify-content: flex-start; gap: 5px;">
+          <span class="font-radikal-light">{{ enforcementDetail[0]?.mde_InspectionPlan?.mde_actionplannamearabic || enforcementDetail[0]?.mde_InspectionPlan?.mde_name }}</span>
+          <span class="header-font">:التفتيش</span>
+        </div>
+
+        <!-- Action item summary (summed across all enforcement cards) -->
+        <table class="table table-bordered action-item-summary mt-2 mb-0" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+          <thead>
+            <tr>
+              <th>{{ isArabic ? 'إجمالي الإجراءات التنفيذية' : 'Total Enforcements' }}{{ isHistorical ? (isArabic ? ' ضمن هذه المخالفة' : ' Under this violation') : '' }}</th>
+              <th>{{ isArabic ? 'الإجراءات التنفيذية النشطة' : 'Active Enforcements' }}{{ isHistorical ? (isArabic ? ' ضمن هذه المخالفة' : ' Under this violation') : '' }}</th>
+              <th>{{ isArabic ? 'الإجراءات التنفيذية المعالجة' : 'Remediated Enforcements' }}{{ isHistorical ? (isArabic ? ' ضمن هذه المخالفة' : ' Under this violation') : '' }}</th>
+              <th>{{ isArabic ? 'إجمالي بنود الإجراءات' : 'Total Action Items' }}{{ isHistorical ? (isArabic ? ' ضمن هذه المخالفة' : ' Under this violation') : '' }}</th>
+              <th>{{ isArabic ? 'بنود الإجراءات المعالجة' : 'Remediated Action Items' }}{{ isHistorical ? (isArabic ? ' ضمن هذه المخالفة' : ' Under this violation') : '' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ enforcementCounts.total }}</td>
+              <td>{{ enforcementCounts.active }}</td>
+              <td>{{ enforcementCounts.remediated }}</td>
+              <td>{{ actionItemSummary.total }}</td>
+              <td>{{ actionItemSummary.remediated }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <table class="table table-striped customTable" *ngFor="let enforcement of enforcementDetail; let i = index">
+      <tbody>
+        <tr>
+          <td>
+            <!-- Action Item Header -->
+            <section class="action-item-header enforcement-summary" [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
+              <div class="action-item-main">
+                <!-- Violation number (1, 2, ...) followed by the violation details and its action items -->
+                <div class="violation-block" [ngClass]="isArabic ? 'rtl' : ''">
+                <div class="index-circle violation-circle">
+                  <span><b>{{ i + 1 }}</b></span>
+                </div>
+                <div class="violation-body">
+                <!-- Violation Number, Violation Description, Article, Legal Reference, Status: label column + value column -->
+                <div class="violation-details" [ngClass]="isArabic ? 'rtl' : ''">
+                  <div class="detail-row">
+                    <span class="detail-label">
+                      <ng-container *ngIf="!isArabic">Violation Number:</ng-container>
+                      <ng-container *ngIf="isArabic">رقم المخالفة:</ng-container>
+                    </span>
+                    <span class="detail-value font-radikal-light">
+                      <ng-container *ngIf="!isArabic">Administrative Penalty No. {{ enforcement.mde_Violation?.mde_clausenumber || '-' }} of Cabinet Resolution No. 132 of 2023</ng-container>
+                      <ng-container *ngIf="isArabic">الجزاء الإداري رقم {{ enforcement.mde_Violation?.mde_clausenumber || '-' }} من قرار مجلس الوزراء رقم 132 لسنة 2023</ng-container>
+                    </span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">
+                      <ng-container *ngIf="!isArabic">Violation Description:</ng-container>
+                      <ng-container *ngIf="isArabic">وصف المخالفة:</ng-container>
+                    </span>
+                    <span class="detail-value font-radikal-light">
+                      <ng-container *ngIf="!isArabic">{{ enforcement.mde_Violation?.mde_name || '-' }}</ng-container>
+                      <ng-container *ngIf="isArabic">{{ enforcement.mde_Violation?.mde_arabicviolation || enforcement.mde_Violation?.mde_name || '-' }}</ng-container>
+                    </span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">
+                      <ng-container *ngIf="!isArabic">Article:</ng-container>
+                      <ng-container *ngIf="isArabic">شرط:</ng-container>
+                    </span>
+                    <span class="detail-value font-radikal-light">
+                      <ng-container *ngIf="!isArabic">{{ enforcement.mde_Violation?.mde_clauses || '-' }}</ng-container>
+                      <ng-container *ngIf="isArabic">{{ enforcement.mde_Violation?.mde_clauseinarabic || enforcement.mde_Violation?.mde_clauses || '-' }}</ng-container>
+                    </span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">
+                      <ng-container *ngIf="!isArabic">Legal Reference:</ng-container>
+                      <ng-container *ngIf="isArabic">المرجع القانوني:</ng-container>
+                    </span>
+                    <span class="detail-value font-radikal-light">
+                      <ng-container *ngIf="!isArabic">{{ enforcement.mde_Violation?.mde_violations || '-' }}</ng-container>
+                      <ng-container *ngIf="isArabic">{{ enforcement.mde_Violation?.mde_identificationaspercd132arabic || enforcement.mde_Violation?.mde_violations || '-' }}</ng-container>
+                    </span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">
+                      <ng-container *ngIf="!isArabic">Status:</ng-container>
+                      <ng-container *ngIf="isArabic">الحالة:</ng-container>
+                    </span>
+                    <span class="detail-value font-radikal-light">{{ getEnforcementStatusText(enforcement.mde_enforcementstatus) }}</span>
+                  </div>
+                </div>
+
+                <!-- Action items of this enforcement (listed after violation, article and reference) -->
+                <div class="action-items-list">
+                  <div class="remediation-heading">{{ isArabic ? 'بنود إجراءات المعالجة' : 'Remediation Action Items' }}</div>
+                  <div class="action-item-header flex-row"
+                    *ngFor="let actionItem of (enforcement.actionItems?.length ? enforcement.actionItems : [enforcement.mde_actionitem]); let ai = index">
+                    <div class="index-circle roman-circle">
+                      <span><b>{{ toRoman(ai + 1) }}</b></span>
+                    </div>
+                    <div class="action-item-title" [ngClass]="isArabic ? 'action-item-title-ar rtl' :''">
+                      <span *ngIf="!isArabic">{{ actionItem?.mde_name }}</span>
+                      <span *ngIf="isArabic">{{ actionItem?.mde_actionitemarabicname || actionItem?.mde_name }}</span>
+                      <a href="#" class="resolve-btn" *ngIf="!isActionItemUnderReview(actionItem)" (click)="openActionItem(enforcement, $event)">
+                        <ng-container *ngIf="!isArabic">Click here to resolve in Action Items</ng-container>
+                        <ng-container *ngIf="isArabic">انقر هنا للمعالجة في بنود الإجراءات</ng-container>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                </div>
+                </div>
+
+
+              </div>
+
+              <div class="upload-overlay"></div>
+              <div id="uploadPopup" class="upload-popup">
+                <p *ngIf="!isArabic">Uploading files, please wait...</p>
+                <p *ngIf="isArabic">يتم الآن تحميل الملفات، يُرجى الانتظار.</p>
+                <progress id="uploadProgressBar" value="0" max="100" style="width: 100%; height: 20px;"></progress>
+                <p id="progressPercent" style="text-align: right; margin: 5px 0 0;">0%</p>
+              </div>
+            </section>
+
+            <!-- Full card width: warnings, comment history, documents, comment/upload -->
+            <div class="enforcement-full-width">
+              <!-- Warning 1 / 2 / 3: not issued warnings are blurred -->
+              <div class="warning-grid" [ngClass]="isArabic ? 'rtl' : ''">
+                <div class="warning-col" *ngFor="let w of enforcement.warnings" [class.not-issued]="!w.isIssued">
+                  <div class="warning-title"><span [ngClass]="w.isIssued ? 'font-radikal-light redbtn' : 'warning-title-text'">{{ isArabic ? w.titleAr : w.titleEn }}</span></div>
+
+                  <div class="warning-line">
+                    <b>{{ isArabic ? 'الحالة:' : 'Status:' }}</b>
+                    <span [ngClass]="w.isIssued ? 'status-issued' : 'status-not-issued'">
+                      {{ w.isIssued ? (isArabic ? 'صادر' : 'Issued') : (isArabic ? 'غير صادر' : 'Not Issued') }}
+                    </span>
+                  </div>
+                  <div class="warning-line">
+                    <b>{{ isArabic ? 'العقوبة:' : 'Penalty:' }}</b>
+                    <ng-container *ngIf="w.level === 1">{{ isArabic ? 'إنذار كتابي' : 'Written warning' }}</ng-container>
+                    <ng-container *ngIf="w.level !== 1">{{ (w.penaltyAmount || 0) | number:'1.0-2' }} {{ isArabic ? 'درهم' : 'AED' }}</ng-container>
+                  </div>
+                  <div class="warning-line">
+                    <b>{{ isArabic ? 'تاريخ الإصدار:' : 'Issued Date:' }}</b>
+                    {{ w.issuedDate ? (w.issuedDate | date:'dd/MM/yyyy') : '-' }}
+                  </div>
+                  <div class="warning-line">
+                    <b>{{ isArabic ? 'الموعد النهائي للمعالجة:' : 'Remediation deadline:' }}</b>
+                    <ng-container *ngIf="w.level !== 3">{{ w.remediationDeadline ? (w.remediationDeadline | date:'dd/MM/yyyy') : '-' }}</ng-container>
+                    <ng-container *ngIf="w.level === 3">{{ isArabic ? 'الشطب' : 'Strike Off' }}</ng-container>
+                  </div>
+                  <div class="warning-line">
+                    <b>{{ isArabic ? 'حالة المعالجة:' : 'Remediation Status:' }}</b>
+                    {{ w.remediationStatus }}
+                  </div>
+                  <div class="warning-line">
+                    <b>{{ isArabic ? 'الموعد النهائي للتظلّم:' : 'Appeal deadline:' }}</b>
+                    <ng-container *ngIf="!w.appealApplicable">{{ isArabic ? 'غير منطبق' : 'Not applicable' }}</ng-container>
+                    <ng-container *ngIf="w.appealApplicable">{{ w.appealDeadline ? (w.appealDeadline | date:'dd/MM/yyyy') : (isArabic ? '30 يوماً من تاريخ الإصدار' : '30 Days from Issuance Date') }}</ng-container>
+                  </div>
+                  <div class="warning-line">
+                    <b>{{ isArabic ? 'الإجراء التالي:' : 'Next Action:' }}</b>
+                    {{ isArabic ? w.nextActionAr : w.nextActionEn }}
+                  </div>
+
+                  <div class="warning-note">
+                    <b>{{ isArabic ? 'ملاحظة:' : 'NOTE:' }}</b>
+                    <ng-container *ngIf="!isArabic">
+                      All remediation action items must be completed by the specified deadline to avoid the issuance of subsequent warnings.
+                      The option to submit an appeal will become available once the related remediation action items have been completed.
+                    </ng-container>
+                    <ng-container *ngIf="isArabic">
+                      يجب استكمال جميع بنود إجراءات المعالجة قبل الموعد النهائي المحدد لتجنب إصدار إنذارات لاحقة.
+                      سيتاح خيار تقديم التظلّم بعد استكمال بنود إجراءات المعالجة ذات الصلة.
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Comment History -->
+              <div class="mt-3">
+                <details [ngClass]="isArabic ? 'pull-right rtl' : 'pull-left'">
+                  <summary>
+                    <ng-container *ngIf="!isArabic">Comment History</ng-container>
+                    <ng-container *ngIf="isArabic">سجل التعليقات</ng-container>
+                  </summary>
+                  <ng-container>
+                    <pre class="mt-0 mb-0 overflow-hidden">
+{{ enforcement.mde_comment || 'No comments' }}
+                    </pre>
+                  </ng-container>
+                </details>
+              </div>
+              <div class="mt-2">
+                <details [ngClass]="isArabic ? 'pull-right rtl' : 'pull-left'">
+                  <summary (click)="toggleDocuments(enforcement)">
+                    <ng-container *ngIf="!isArabic">Attached Documents</ng-container>
+                    <ng-container *ngIf="isArabic">
+                      المستندات المرفقة</ng-container>
+                  </summary>
+                  <ng-container>
+                    <div *ngIf="enforcement.showDocuments" class="document-list mt-2 ms-4">
+                      <ng-container *ngIf="enforcement?.fetchedDocuments?.length===0">
+                        <p class="text-muted fst-italic">No documents attached.</p>
+                      </ng-container>
+                      <ul class="list-unstyled">
+                        <li *ngFor="let document of enforcement.fetchedDocuments; let docIndex = index"><span
+                            class="me-2">{{ docIndex + 1 }}.</span>{{ document.filename }}</li>
+                      </ul>
+                    </div>
+                  </ng-container>
+                </details>
+              </div>
+              <!-- buttons to toggle collapses -->
+              <!-- <div *ngIf="!isHistorical" class="plan-buttons-container mt-3"
+                [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
+                <button type="button" class="plan-button" data-bs-toggle="collapse"
+                  [attr.data-bs-target]="'#commentsbox_'+i" aria-expanded="false">
+                  <ng-container *ngIf="!isArabic">Comment</ng-container>
+                  <ng-container *ngIf="isArabic">التعليقات</ng-container>
+                </button>
+
+                <button type="button" class="plan-button" data-bs-toggle="collapse"
+                  [attr.data-bs-target]="'#attachmentsection_'+i" aria-expanded="false">
+                  <ng-container *ngIf="!isArabic">Upload</ng-container>
+                  <ng-container *ngIf="isArabic">تحميل</ng-container>
+                </button>
+              </div> -->
+              <!-- Interaction area (comment/upload/submit) -->
+              <section class="action-item-interaction mt-1" [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
+
+                <!-- comment textarea (collapsed) -->
+                <textarea class="form-control comment w-70 collapse"
+                  [placeholder]="!isArabic ? 'Enter here' : 'أدخل هنا'" [attr.id]="'commentsbox_'+i"
+                  (input)="onEnforcementCommentChange($event, i)" (keyup)="onEnforcementKeyup($event, i)"
+                  [disabled]="isHistorical || enforcement?.isSubmitted">{{ enforcement?.comments || '' }}</textarea>
+
+                <div [attr.id]="'attachmentsection_'+i" class="collapse mw-50p">
+
+                  <!-- Main file input (multiple selection enabled) -->
+                  <ng-container>
+                    <input type="file" multiple (change)="onEnforcementFileSelected($event, i)"
+                      [disabled]="isHistorical || enforcement?.isSubmitted" />
+                  </ng-container>
+                  <ng-container>
+                    <ul *ngIf="enforcement.attachedFiles?.length > 0" class="list-unstyled">
+                      <li *ngFor="let file of enforcement.attachedFiles; let fi = index" class="me-2">
+                        {{fi+1}}.{{ file.name }}
+                        <!-- Delete icon for new files only -->
+                        <label *ngIf="!isHistorical && !enforcement?.isSubmitted">
+                          <img src="../../../assets/images/delete.png" alt="Delete" class="del-icon"
+                            style="cursor: pointer; margin-left: 10px;" (click)="onDeleteNewFile(i, fi)" />
+                        </label>
+                      </li>
+                    </ul>
+                  </ng-container>
+
+                </div>
+              </section>
+              <span *ngIf="enforcement?.showError" class="errMsg">
+                <ng-container *ngIf="!isArabic">Please provide comments before submitting the
+                  enforcement</ng-container>
+                <ng-container *ngIf="isArabic">يرجى تقديم التعليقات قبل إرسال عنصر التنفيذ</ng-container>
+              </span>
+              <!-- <section *ngIf="!isHistorical" class="action-item-submit-container"
+                [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
+                <div class="action-item-submit-section">
+                  <button type="button" class="btn-sm btn-primary ratButton rightBtn nextButton action-item-submit"
+                    [disabled]="enforcement?.disableSubmit || enforcement?.isSubmitted"
+                    (click)="submitEnforcementCheck(enforcement, i)">
+                    <ng-container *ngIf="!enforcement.isSubmitted">
+                      <ng-container *ngIf="!isArabic">Submit</ng-container>
+                      <ng-container *ngIf="isArabic">إرسال</ng-container>
+                    </ng-container>
+                    <ng-container *ngIf="enforcement.isSubmitted">
+                      <ng-container *ngIf="!isArabic">Submitted</ng-container>
+                      <ng-container *ngIf="isArabic">تم الإرسال</ng-container>
+                    </ng-container>
+                  </button>
+
+
+                </div>
+              </section> -->
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

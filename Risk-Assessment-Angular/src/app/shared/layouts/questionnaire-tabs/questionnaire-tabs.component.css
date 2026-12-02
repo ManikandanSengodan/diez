@@ -1,0 +1,18 @@
+.quesCount {
+    border: .18vw solid #fff;
+    border-radius: 50%;
+    font-size: .73vw;
+    font-weight: normal;
+    background-color: #5AC4B8;
+    min-width: 2.18vw;
+    text-align: center;
+    padding: 0.30vw 0vw;
+    margin-left: .61vw;
+    line-height: 1.06vw;
+    color:#fff;
+}
+
+.dashboardTabs button {
+    display: flex;
+    align-items: center;
+}

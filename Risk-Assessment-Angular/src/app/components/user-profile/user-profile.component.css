@@ -1,0 +1,27 @@
+.userProfile {
+    padding-top: 2.73vw;
+    padding-left: 2.73vw;
+  }
+  .ans-pnl {
+    background: #fff;
+    margin-top:1%;
+   border : 1vw solid #A5DCE5;
+  }
+  
+  .ques {
+    padding-left: 0;
+  }
+
+  .arabicAlign {
+    flex-direction: row-reverse;
+  }
+
+  .rightAlign {
+    text-align:right;
+  }
+
+  .ans-pnl.user-ans-pnl {
+    border-radius: 0.464vw;
+    padding: .7vw .7vw;
+    font-size: .95vw;
+  }

@@ -1,0 +1,52 @@
+.progress-status {
+text-align: right;
+padding-right: 1.82vw;
+font-weight: normal;
+font-size:1.09vw;
+}
+
+.serverErr {
+    text-align: center;
+}
+
+.rqstIcon {
+    background-color: #82acc5;
+    height: 3.0357vw;
+    width: 3.0357vw;
+    border-radius: 20%;
+    text-align: center;
+    padding-top: .73vw;
+    margin-right: 0.607vw;
+    display: inline-block;
+}
+
+.rqstIcon img {
+    height: 1.7vw;
+}
+
+.rqstClarify span {
+    font-weight: normal;
+    font-size:.91vw;
+}
+
+.submitQuestionnaireBtn {
+    text-align:center;
+    margin-top: 1.52vw;
+}
+
+.submitQuestionnaireBtn button {
+    /* background: #B90B28; */
+    background: #000C5A;
+    border-radius: 0.364vw;
+    border: 0vw;
+    font-weight: normal;
+    font-size: .95vw;
+    line-height: .97vw;
+    text-align: center;
+    letter-spacing: 0.04vw;
+    text-transform: uppercase;
+    padding: .79vw 2.43vw !important;
+    color: #FFFFFF;
+    margin-top: 1.21vw;
+    min-width: 18.21vw;
+}

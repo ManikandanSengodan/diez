@@ -1,0 +1,26 @@
+{
+    "id": "mainAssessment",
+    "zones": [
+        {
+            "title": "Company Appointed Compliance Officer",
+            "fields": [
+                {
+                    "quesId": "CE_001",
+                    "controlType": "dropdown",
+                    "label": "Has the establishment appointed a compliance officer?",
+                    "columnSize": "12",
+                    "columnSizeLg": "12",
+                    "columnSizeMd": "12",
+                    "columnSizeSm": "12",
+                    "columnSizeXs": "12",
+                    "options": [
+                        {"key": "1", "value": "Not Effective"},
+                        {"key": "2", "value": "Effective"},
+                        {"key": "3", "value": "Partially Effective"}
+                    ],
+                    "assessmentModule":"AML"
+                }
+            ]
+        }
+    ]
+}

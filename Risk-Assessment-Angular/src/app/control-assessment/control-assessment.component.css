@@ -1,0 +1,25 @@
+.errNoQues {
+    font-weight: normal;
+    font-size:.91vw;
+}
+
+.arabicAlign {
+    text-align: right;
+    padding-right:1.21vw;
+}
+
+.menuArabicAlign {
+    flex-direction: row-reverse;
+  }
+
+  .dashboardBackGrnd {
+    background: #fff;
+  }
+
+  .container-padding-12 {
+    padding-left: 0vw;
+  }
+
+  .qstn-tabs {
+    margin-top: 1.82vw;
+  }

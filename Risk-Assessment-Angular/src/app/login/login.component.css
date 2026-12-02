@@ -1,0 +1,121 @@
+.whiteTxt {
+  font-size: 1.04vw;
+  cursor: pointer;
+  font-family: 'Radikal Light';
+}
+.whiteTxt span {
+  font-size: 1.04vw;
+  cursor: pointer;
+  font-family: 'Radikal Light';
+}
+
+.logoImg {
+  padding-left: 0.3vw !important;
+}
+
+.login.actualLoginPage .rightpart form.login-form .form-control {
+  font-family: "Radikal Light";
+  font-weight: 300;
+  background: #b6d4eb;
+  /* border-radius: 0.70vw; */
+  border-radius: 10px;
+  border: 0.06vw dashed #b6d4eb;
+  padding: 1.21vw 0.607vw 1.21vw 3.4vw;
+  color: #212529;
+  font-size: 1vw;
+}
+.login.actualLoginPage .rightpart form.login-form .form-control::placeholder {
+  color: #646464;
+}
+.login.actualLoginPage .rightpart form.login-form .errMsg {
+  font-size: 0.9vw;
+}
+
+.login .login-form .title {
+  color: #000;
+  font-family: "Radikal Bold";
+  letter-spacing: 0;
+}
+
+.login .login-form .btn-primary {
+  text-transform: capitalize;
+}
+
+.login .login-form .forget-pw-wrapper {
+    align-items: center;
+    /* padding: 0px 10px; */
+}
+
+.custom-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5); /* Dim the background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* Ensure it is on top of everything */
+}
+
+.custom-modal {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  max-width: 550px;
+  width: 90%;
+  text-align: center;
+}
+
+.custom-modal h4 {
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+.custom-modal button {
+  margin-top: 20px;
+  padding: 8px 30px;
+  background-color: #000C5A;
+  border: none;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.guidelines-text p,
+.guidelines-text ol,
+.guidelines-text li,
+.guidelines-text a,
+.guidelines-text b {
+  font-size: 0.875rem !important; /* approx 14px */
+  /* color: grey; */
+}
+.uae-pass-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 25px;
+    border-radius: 9999px; /* full rounded */
+    background: #fff;
+    border: 1px solid #ccc;
+    box-shadow: 1px 1px 4px rgba(0,0,0,0.1);
+    font-family: Arial, sans-serif;
+    font-weight: 600;
+    color: #000;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.3s, box-shadow 0.3s;
+  }
+
+  .uae-pass-btn:hover {
+    background-color: #f0f0f0;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .uae-pass-icon {
+    width: 20px;
+    height: 20px;
+    fill: #000; /* can set fingerprint color */
+  }

@@ -1,0 +1,137 @@
+.rqstUserAccessFile {
+  font-size: .95vw;
+}
+
+.ans-pnl {
+  background: #A5DCE5;
+  margin-top: 2%;
+}
+
+.ques {
+  padding-left: 0;
+}
+
+.ratInput input::placeholder {
+  color: #909090;
+  font-weight: 100;
+}
+
+.serverErr {
+  text-align: center;
+}
+
+.login {
+  align-items: baseline;
+}
+
+.ques.quesLabel {
+  color: #000;
+  width: 100%;
+}
+
+.submitBtn {
+  background-color: #000C5A !important;
+  border: none;
+  font-size: 1.03vw;
+  padding: 0;
+  width: 123px;
+  height: 40px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.submitBtnDiv {
+  margin-top: 2.43vw;
+
+  text-align: center;
+  margin-bottom: 2.43vw;
+}
+
+.noteGuidance {
+  margin-left: 0vw;
+}
+.noteGuidance span{
+  font-family: 'Radikal Light';
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.inner1White {
+  background-color: #F0F7FE;
+  padding: 0.364vw;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.arabicAlign {
+  flex-direction: row-reverse;
+  display: flex;
+}
+
+.rightAlign {
+  text-align: right;
+}
+
+.countrycode {
+  position: relative;
+}
+
+.countrycode input {
+  padding-left: 1.82vw !important;
+}
+
+.plusSign {
+  position: absolute;
+  top: 12px;
+  left: .73vw;
+  font-weight: normal;
+  color: #909090;
+}
+
+.countryDiv {
+  padding-right: 0 !important;
+}
+
+.urlDiv {
+  font-size: .95vw;
+  display: flex;
+  justify-content: space-between;
+  line-height: 1.7vw;
+}
+
+.urlDiv.rightAlign {
+  flex-direction: row-reverse;
+}
+
+.dwnld {
+  cursor: pointer;
+}
+
+.rightBtn {
+  float: right;
+  margin-right: 0.546vw;
+  padding: .79vw 2.43vw;
+  font-size: .9vw;
+  letter-spacing: 0.05vw;
+}
+
+.backBtn.arabicAlign {
+  flex-direction: row;
+}
+
+.rowReverse {
+  flex-direction: row-reverse;
+}
+
+.no-comments {
+  font-size: 0.8vw;
+}
+
+.request-user-access .ans-pnl .form-control{
+  border: 0.06vw dashed #F0F7FE;
+}
+
+.request-user-access .ans-pnl{
+  padding: 0;
+  margin-top: 0;
+}

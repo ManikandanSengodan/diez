@@ -1,0 +1,766 @@
+import { Component, ElementRef, Input, OnInit, QueryList, ViewChildren, ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { forkJoin, from, Observable, of } from 'rxjs';
+import { switchMap, tap } from 'rxjs/operators';
+import { CommonService } from 'src/app/core/services/common.service';
+import { StorageService } from 'src/app/core/services/storage.service';
+import { EnforcementService } from 'src/app/core/services/enforcement.service';
+import { ActionPlanService } from 'src/app/core/services/action-plan.service';
+
+@Component({
+  selector: 'app-enforcement-detail',
+  templateUrl: './enforcement-detail.component.html',
+  styleUrls: ['./enforcement-detail.component.css']
+})
+export class EnforcementDetailComponent implements OnInit {
+
+  isArabic!: boolean;
+  @Input() enforcementList: any;
+  form!: FormGroup;
+  enforcementDetail: any[] = [];
+  userData: any;
+  enforcementId?: string;
+  isHistorical?: string;
+  // summary table under Inspection: action items summed across all enforcement cards
+  actionItemSummary = { total: 0, remediated: 0 };
+  // enforcement counts (all enforcements of the assessment in the response, before the active filter)
+  enforcementCounts = { total: 0, active: 0, remediated: 0 };
+  // header totals below Assessment Name
+  totalAdministrativePenalties = 0;
+  totalAppealedPenalties = 0;
+  @ViewChildren('fileInputPerFile') fileInputs!: QueryList<ElementRef<HTMLInputElement>>;
+
+  constructor(
+    private router: Router,
+    private storageService: StorageService,
+    private commonService: CommonService,
+    private fb: FormBuilder,
+    private enforcementService: EnforcementService,
+    private actionPlanService: ActionPlanService,
+    private cd: ChangeDetectorRef
+  ) { }
+
+  ngOnInit(): void {
+    this.isArabic = this.storageService.getSessionStorageData('isArabic');
+
+
+    this.form = this.fb.group({
+      enforcement: ['']
+    });
+
+
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras?.state as { enforcementId?: string, isHistorical?: boolean };
+
+    this.enforcementId = state?.enforcementId ||
+      history.state?.enforcementId ||
+      this.storageService.getSessionStorageData('enforcementId');
+
+    this.isHistorical = state?.isHistorical ||
+      history.state?.isHistorical ||
+      this.storageService.getSessionStorageData('isHistorical');
+
+    this.fetchEnforcementDetails();
+
+  }
+
+  fetchEnforcementDetails() {
+    // Ensure we have IDs before calling the API
+    if (!this.enforcementId) {
+      console.warn("Cannot fetch details: enforcementId is missing.");
+      return;
+    }
+
+    const requestData = {
+      enforcementId: this.enforcementId,
+      isHistorical: this.isHistorical
+    };
+
+    // Determine which service method to use
+    const fetchObservable = this.isHistorical
+      ? this.enforcementService.fetchEnforcementHistoricalDetail(requestData)
+      : this.enforcementService.fetchEnforcementDetail(requestData);
+
+    fetchObservable.subscribe(
+      (res) => {
+        if (res?.data) {
+          const decryptedData = this.commonService.decryptUsingAES256(res?.data);
+          const allRecords = (Array.isArray(decryptedData) ? decryptedData : [decryptedData]).filter(Boolean);
+          this.enforcementCounts = this.buildEnforcementCounts(allRecords);
+          this.totalAdministrativePenalties = this.sumPerEnforcement(allRecords, 'mde_fineamount');
+          this.totalAppealedPenalties = this.sumPerEnforcement(allRecords, 'mde_waivedoffamount');
+          // action item counts use every enforcement in the response (like the enforcement counts), not only the cards
+          this.actionItemSummary = this.buildActionItemSummary(
+            this.groupByEnforcement(allRecords.map((item: any) => this.mapEnforcementRecord(item))));
+
+          if (this.isHistorical) {
+            const historicalRecords = (Array.isArray(decryptedData) ? decryptedData : [decryptedData]).filter(Boolean)
+              .map((item: any) => this.mapEnforcementRecord(item));
+            this.enforcementDetail = JSON.parse(JSON.stringify(historicalRecords));
+          } else if (Array.isArray(decryptedData)) {
+            // Active page: Active (755020000), Draft shown as Pending (755020003) and Partially Paid (755020005)
+            const ACTIVE_PAGE_STATUSES = [755020000, 755020003, 755020005];
+
+            const filteredActiveRecords = decryptedData
+              .filter(item => ACTIVE_PAGE_STATUSES.includes(Number(item.mde_enforcementstatus)))
+              .map(item => this.mapEnforcementRecord(item));
+            this.enforcementDetail = JSON.parse(JSON.stringify(filteredActiveRecords));
+          }
+
+          this.enforcementDetail = this.groupByEnforcement(this.enforcementDetail);
+          this.initializeEnforcementUiState();
+        }
+      },
+      (error: any) => {
+        console.error('Error fetching enforcement detail', error);
+      }
+    );
+  }
+
+  // fetchEnforcementDetail / fetchEnforcementHistoricalDetail now return flat FetchXML aliases (e.g. "actionitem.mde_name").
+  // Map them into the nested shape used by the template and submit/upload logic.
+  // mapEnforcementRecord(item: any) {
+  //   return {
+  //     ...item,
+  //     mde_AssessmentEntity: {
+  //       ...item?.mde_AssessmentEntity,
+  //       name: item?.['account.name'] ?? item?.mde_AssessmentEntity?.name,
+  //       accountid: item?.['account.accountid'] ?? item?.mde_AssessmentEntity?.accountid
+  //     },
+  //     mde_assessmentaccount: {
+  //       mde_name: item?.['assessment.mde_name']
+  //     },
+  //     mde_InspectionPlan: {
+  //       ...item?.mde_InspectionPlan,
+  //       mde_name: item?.['actionplan.mde_name'] ?? item?.mde_InspectionPlan?.mde_name,
+  //       mde_actionplanid: item?.['actionplan.mde_actionplanid'] ?? item?.mde_InspectionPlan?.mde_actionplanid
+  //     },
+  //     mde_actionitem: {
+  //       ...item?.mde_actionitem,
+  //       mde_name: item?.['actionitem.mde_name'] ?? item?.mde_actionitem?.mde_name,
+  //       mde_actionitemid: item?.['actionitem.mde_actionitemid'] ?? item?.mde_actionitem?.mde_actionitemid
+  //     },
+  //     mde_Violation: {
+  //       ...item?.mde_Violation,
+  //       mde_name: item?.['violation.mde_name'] ?? item?.mde_Violation?.mde_name,
+  //       mde_violationsid: item?.['violation.mde_violationsid'] ?? item?.mde_Violation?.mde_violationsid,
+  //       mde_clausenumber: item?.['violation.mde_clausenumber'] ?? item?.mde_Violation?.mde_clausenumber,
+  //       mde_1stwarningfines: item?.['violation.mde_1stwarningfines'] ?? item?.mde_Violation?.mde_1stwarningfines,
+  //       mde_2ndwarningremediationtimeframefines: item?.['violation.mde_2ndwarningremediationtimeframefines'] ?? item?.mde_Violation?.mde_2ndwarningremediationtimeframefines,
+  //       mde_3rdwarningandsuspensionperiodfines: item?.['violation.mde_3rdwarningandsuspensionperiodfines'] ?? item?.mde_Violation?.mde_3rdwarningandsuspensionperiodfines
+  //     }
+  //   };
+  // }
+    mapEnforcementRecord(item: any) {
+    return {
+      ...item,
+      mde_AssessmentEntity: {
+        ...item?.mde_AssessmentEntity,
+        name: item?.['account.name'] ?? item?.mde_AssessmentEntity?.name,
+        accountid: item?.['account.accountid'] ?? item?.mde_AssessmentEntity?.accountid
+      },
+      mde_assessmentaccount: {
+        mde_name: item?.['assessment.mde_name']
+      },
+      mde_InspectionPlan: {
+        ...item?.mde_InspectionPlan,
+        mde_name: item?.['actionplan.mde_name'] ?? item?.mde_InspectionPlan?.mde_name,
+        mde_actionplanid: item?.['actionplan.mde_actionplanid'] ?? item?.mde_InspectionPlan?.mde_actionplanid
+      },
+      mde_actionitem: {
+        ...item?.mde_actionitem,
+        mde_name: item?.['actionitem.mde_name'] ?? item?.mde_actionitem?.mde_name,
+        mde_actionitemarabicname: item?.['actionitem.mde_actionitemarabicname'] ?? item?.mde_actionitem?.mde_actionitemarabicname,
+        mde_actionitemid: item?.['actionitem.mde_actionitemid'] ?? item?.mde_actionitem?.mde_actionitemid,
+        mde_clausenumberonactionitem: item?.['actionitem.mde_clausenumberonactionitem'] ?? item?.mde_actionitem?.mde_clausenumberonactionitem,
+        mde_actionitemstatus: item?.['actionitem.mde_actionitemstatus'] ?? item?.mde_actionitem?.mde_actionitemstatus,
+        mde_1stwarningdate: item?.['actionitem.mde_1stwarningdate'] ?? item?.mde_actionitem?.mde_1stwarningdate,
+        mde_2ndwarningdate: item?.['actionitem.mde_2ndwarningdate'] ?? item?.mde_actionitem?.mde_2ndwarningdate,
+        mde_3rdwarningdate: item?.['actionitem.mde_3rdwarningdate'] ?? item?.mde_actionitem?.mde_3rdwarningdate
+      },
+      mde_Violation: {
+        ...item?.mde_Violation,
+        mde_name: item?.['violation.mde_name'] ?? item?.mde_Violation?.mde_name,
+        mde_arabicviolation: item?.['violation.mde_arabicviolation'] ?? item?.mde_Violation?.mde_arabicviolation,
+        mde_clauses: item?.['violation.mde_clauses'] ?? item?.mde_Violation?.mde_clauses,
+        mde_clauseinarabic: item?.['violation.mde_clauseinarabic'] ?? item?.mde_Violation?.mde_clauseinarabic,
+        mde_violations: item?.['violation.mde_violations'] ?? item?.mde_Violation?.mde_violations,
+        mde_identificationaspercd132arabic: item?.['violation.mde_identificationaspercd132arabic'] ?? item?.mde_Violation?.mde_identificationaspercd132arabic,
+        mde_violationsid: item?.['violation.mde_violationsid'] ?? item?.mde_Violation?.mde_violationsid,
+        mde_clausenumber: item?.['violation.mde_clausenumber'] ?? item?.mde_Violation?.mde_clausenumber,
+        mde_1stwarningfines: item?.['violation.mde_1stwarningfines'] ?? item?.mde_Violation?.mde_1stwarningfines,
+        mde_2ndwarningremediationtimeframefines: item?.['violation.mde_2ndwarningremediationtimeframefines'] ?? item?.mde_Violation?.mde_2ndwarningremediationtimeframefines,
+        mde_3rdwarningandsuspensionperiodfines: item?.['violation.mde_3rdwarningandsuspensionperiodfines'] ?? item?.mde_Violation?.mde_3rdwarningandsuspensionperiodfines
+      }
+    };
+  }
+
+  // The API returns one row per action item of the action plan. Keep only the action items whose
+  // clause number matches the enforcement's clause number, then show one card per enforcement + clause.
+  groupByEnforcement(records: any[]) {
+    const grouped: any[] = [];
+    const byKey = new Map<string, any>();
+    const clean = (v: any) => (v === null || v === undefined) ? '' : String(v).trim();
+
+    (records || []).forEach((rec: any) => {
+      const enforcementClause = clean(rec?.mde_Violation?.mde_clausenumber ?? rec?.['violation.mde_clausenumber']);
+      const actionItemClause = clean(rec?.mde_actionitem?.mde_clausenumberonactionitem ?? rec?.['actionitem.mde_clausenumberonactionitem']);
+
+      // action item belongs to another clause -> not part of this enforcement
+      if (enforcementClause && actionItemClause && enforcementClause !== actionItemClause) return;
+
+      const key = (rec?.mde_enforcementid || 'single') + '|' + enforcementClause;
+      let card = byKey.get(key);
+      if (!card) {
+        card = { ...rec, actionItems: [], enforcementRefs: [] };
+        grouped.push(card);
+        byKey.set(key, card);
+      }
+
+      // keep every enforcement record of this card so submit/upload reach all of them
+      const enfId = rec?.mde_enforcementid;
+      if (enfId && !card.enforcementRefs.some((r: any) => r.id === enfId)) {
+        card.enforcementRefs.push({ id: enfId, mde_comment: rec?.mde_comment || '' });
+      }
+
+      const actionItem = {
+        ...rec?.mde_actionitem,
+        mde_name: rec?.['actionitem.mde_name'] ?? rec?.mde_actionitem?.mde_name,
+        mde_actionitemid: rec?.['actionitem.mde_actionitemid'] ?? rec?.mde_actionitem?.mde_actionitemid,
+        mde_2ndwarningdate: rec?.['actionitem.mde_2ndwarningdate'] ?? rec?.mde_actionitem?.mde_2ndwarningdate,
+        mde_3rdwarningdate: rec?.['actionitem.mde_3rdwarningdate'] ?? rec?.mde_actionitem?.mde_3rdwarningdate,
+        enforcementName: rec?.mde_name,
+        mde_actionitemarabicname: rec?.['actionitem.mde_actionitemarabicname'] ?? rec?.mde_actionitem?.mde_actionitemarabicname,
+      };
+      const alreadyAdded = card.actionItems.some((x: any) =>
+        x.mde_actionitemid ? x.mde_actionitemid === actionItem.mde_actionitemid : x.mde_name === actionItem.mde_name);
+      if ((actionItem.mde_name || actionItem.mde_actionitemid) && !alreadyAdded) {
+        card.actionItems.push(actionItem);
+      }
+    });
+    return grouped;
+  }
+
+  // 1 -> I, 2 -> II, ... used for the action item circles
+  toRoman(num: number): string {
+    const map: [number, string][] = [
+      [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'],
+      [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
+    ];
+    let n = Math.floor(num);
+    if (!n || n < 1) return '';
+    let result = '';
+    for (const [value, numeral] of map) {
+      while (n >= value) {
+        result += numeral;
+        n -= value;
+      }
+    }
+    return result;
+  }
+
+  // Warning1 -> action item's 2nd warning date, Warning2 -> 3rd warning date, otherwise none
+  getNextWarningDate(enf: any, actionItem: any) {
+    const warning = actionItem?.enforcementName || enf?.mde_name;
+    if (warning === 'Warning1') return actionItem?.mde_2ndwarningdate;
+    if (warning === 'Warning2') return actionItem?.mde_3rdwarningdate;
+    return null;
+  }
+
+  // Action item status Under Review (755020002) = already submitted, same rule as the action item detail page
+  isActionItemUnderReview(actionItem: any): boolean {
+    const UNDER_REVIEW_STATUS = 755020002;
+    return Number(actionItem?.mde_actionitemstatus) === UNDER_REVIEW_STATUS;
+  }
+
+  // Total / remediated action items, counted once per unique action item (an item can appear under
+  // several enforcement cards, e.g. Warning 1/2/3 of the same clause).
+  // Remediated = action item status Under Review (755020002).
+  buildActionItemSummary(enforcements: any[]) {
+    const all = new Set<string>();
+    const remediated = new Set<string>();
+    (enforcements || []).forEach((enf: any) => {
+      (enf?.actionItems || []).forEach((ai: any) => {
+        const key = ai?.mde_actionitemid || ai?.mde_name;
+        if (!key) return;
+        all.add(key);
+        if (this.isActionItemUnderReview(ai)) remediated.add(key);
+      });
+    });
+    return { total: all.size, remediated: remediated.size };
+  }
+
+  // Active = Active (755020000) / Draft-Pending (755020003) / Partially Paid (755020005).
+  // Remediated = any other status (Closed, Cancelled, Paid, Void, ...). Counted once per enforcement.
+  buildEnforcementCounts(records: any[]) {
+    const ACTIVE_STATUSES = [755020000, 755020003, 755020005];
+    const active = new Set<string>();
+    const remediated = new Set<string>();
+    (records || []).forEach((rec: any) => {
+      const id = rec?.mde_enforcementid;
+      if (!id) return;
+      if (ACTIVE_STATUSES.includes(Number(rec?.mde_enforcementstatus))) {
+        active.add(id);
+      } else {
+        remediated.add(id);
+      }
+    });
+    return { total: active.size + remediated.size, active: active.size, remediated: remediated.size };
+  }
+
+  // Sum of an amount field (mde_fineamount / mde_waivedoffamount), once per enforcement
+  sumPerEnforcement(records: any[], field: string) {
+    const seen = new Set<string>();
+    let total = 0;
+    (records || []).forEach((rec: any) => {
+      const id = rec?.mde_enforcementid;
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      total += Number(rec?.[field]) || 0;
+    });
+    return total;
+  }
+
+  // Enforcement status code -> text (same mapping as the historical enforcement page)
+  getEnforcementStatusText(code: number) {
+    const statuses: { [key: number]: { en: string, ar: string } } = {
+      755020000: { en: 'Active', ar: 'نشط' },
+      755020001: { en: 'Closed', ar: 'مغلق' },
+      755020002: { en: 'Cancelled', ar: 'ملغى' },
+      755020003: { en: 'Pending', ar: 'قيد الانتظار' }, // Draft is shown as Pending
+      755020004: { en: 'Paid', ar: 'مدفوع' },
+      755020005: { en: 'Partially Paid', ar: 'مدفوع جزئياً' },
+      755020006: { en: 'Void', ar: 'باطل' }
+    };
+    const status = statuses[code];
+    if (!status) return '-';
+    return this.isArabic ? status.ar : status.en;
+  }
+
+  // Warning 1 / 2 / 3 columns. A warning is "Issued" up to the enforcement's current level (mde_name = WarningN).
+  // Dates come from the card's first action item.
+  buildWarnings(enf: any) {
+    const actionItem = enf?.actionItems?.[0] ?? enf?.mde_actionitem;
+    const currentLevel = Number(String(enf?.mde_name || '').replace(/\D/g, '')) || 0;
+    const remediationStatus = this.getEnforcementStatusText(enf?.mde_enforcementstatus);
+    const addDays = (value: any, days: number) => {
+      if (!value) return null;
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return null;
+      d.setDate(d.getDate() + days);
+      return d;
+    };
+
+    const levels = [
+      {
+        level: 1,
+        titleEn: 'Warning 1', titleAr: 'الإنذار الأول',
+        penaltyAmount: null,
+        issuedDate: actionItem?.mde_1stwarningdate,
+        remediationDeadline: addDays(actionItem?.mde_2ndwarningdate, -1), // day before Warning 2
+        appealApplicable: true,
+        nextActionEn: 'Warning 2', nextActionAr: 'الإنذار الثاني'
+      },
+      {
+        level: 2,
+        titleEn: 'Warning 2', titleAr: 'الإنذار الثاني',
+        penaltyAmount: enf?.mde_Violation?.mde_2ndwarningremediationtimeframefines,
+        issuedDate: actionItem?.mde_2ndwarningdate,
+        remediationDeadline: addDays(actionItem?.mde_3rdwarningdate, -1), // day before Warning 3
+        appealApplicable: true,
+        nextActionEn: 'Warning 3', nextActionAr: 'الإنذار الثالث'
+      },
+      {
+        level: 3,
+        titleEn: 'Warning 3', titleAr: 'الإنذار الثالث',
+        penaltyAmount: enf?.mde_Violation?.mde_3rdwarningandsuspensionperiodfines,
+        issuedDate: actionItem?.mde_3rdwarningdate,
+        remediationDeadline: null, // Strike Off
+        appealApplicable: true,
+        nextActionEn: 'Strike Off', nextActionAr: 'الشطب'
+      }
+    ];
+
+    return levels.map(w => ({
+      ...w,
+      isIssued: w.level <= currentLevel,
+      isCurrent: w.level === currentLevel, // the warning the enforcement is on now (red badge)
+      remediationStatus,
+      appealDeadline: w.appealApplicable ? addDays(w.issuedDate, 30) : null
+    }));
+  }
+
+  // "Click here to resolve" is shown only for Active (755020000), Draft (755020003) and Partially Paid (755020005)
+  canResolveInActionItems(enforcement: any): boolean {
+    const RESOLVABLE_STATUSES = [755020000, 755020003, 755020005];
+    return RESOLVABLE_STATUSES.includes(Number(enforcement?.mde_enforcementstatus));
+  }
+
+  // "Click here to resolve in Action Items": open the action plan of this enforcement in Action Items.
+  // Same as picking the plan in the Pending / Rejected list: store it as 'selectedPlan' and open its details page.
+  openActionItem(enforcement: any, event: Event) {
+    event.preventDefault();
+    const actionPlanId = enforcement?.mde_InspectionPlan?.mde_actionplanid;
+    const userDetails = this.storageService.getSessionStorageData('userDetails');
+    const notFoundMsg = this.isArabic
+      ? 'لم يتم العثور على بند الإجراء ضمن بنود الإجراءات قيد الانتظار أو المرفوضة.'
+      : 'This action item was not found in Pending or Rejected Action Plans.';
+
+    if (!actionPlanId) {
+      alert(notFoundMsg);
+      return;
+    }
+
+    const findPlan = (res: any) => {
+      if (!res?.data) return null;
+      const resp = this.commonService.decryptUsingAES256(res?.data);
+      return (resp?.actionPlans || []).find((plan: any) => plan?.actionPlanId == actionPlanId) || null;
+    };
+    const openPlan = (plan: any, category: string) => {
+      this.storageService.setSessionStorageData('selectedPlan', plan);
+      this.router.navigate(['executor-dashboard/action-items/' + category + '/details'], { queryParams: {} });
+    };
+
+    // check Pending first, then Rejected
+    this.actionPlanService.getPendingActionPlans({ assessmentUnitGuid: userDetails?.assessmentUnitValue, isPending: true })
+      .subscribe((pendingRes: any) => {
+        const pendingPlan = findPlan(pendingRes);
+        if (pendingPlan) {
+          openPlan(pendingPlan, 'pending');
+          return;
+        }
+        this.actionPlanService.getRejectedActionPlans({ assessmentUnitGuid: userDetails?.assessmentUnitValue, isRejected: true })
+          .subscribe((rejectedRes: any) => {
+            const rejectedPlan = findPlan(rejectedRes);
+            if (rejectedPlan) {
+              openPlan(rejectedPlan, 'rejected');
+            } else {
+              alert(notFoundMsg);
+            }
+          }, (error: any) => console.error('Error fetching rejected action plans', error));
+      }, (error: any) => console.error('Error fetching pending action plans', error));
+  }
+
+  // Add small UI state for each row
+  initializeEnforcementUiState() {
+    this.enforcementDetail = (this.enforcementDetail || []).map((enf: any) => {
+      enf.comments = enf.comments || '';
+      enf.disableSubmit = false;
+      // you may have a status property to decide this — adjust accordingly
+      enf.isSubmitted = enf.mde_status === 'Submitted' || enf.isSubmitted || false;
+      enf.showError = false;
+      enf.fetchedDocuments = []; // Array to store documents for this specific enforcement item
+      enf.showDocuments = false;
+      enf.warnings = this.buildWarnings(enf);
+      return enf;
+    });
+  }
+
+  // Comment handling
+  onEnforcementCommentChange(event: any, idx: number) {
+    const value = (event.target && event.target.value) || event;
+    this.enforcementDetail[idx].comments = value;
+  }
+
+  onEnforcementKeyup(event: any, idx: number) {
+    const value = (event.target && event.target.value) || '';
+    this.checkEnforcementError(this.enforcementDetail[idx], value);
+  }
+
+  onDeleteNewFile(enforcementIndex: number, fileIndex: number) {
+    const enforcement = this.enforcementDetail[enforcementIndex];
+    if (!enforcement?.attachedFiles || !enforcement?.fileNames) return;
+
+    enforcement.attachedFiles.splice(fileIndex, 1);
+    enforcement.fileNames.splice(fileIndex, 1);
+
+    // Trigger change detection with new array references if needed
+    enforcement.attachedFiles = [...enforcement.attachedFiles];
+    enforcement.fileNames = [...enforcement.fileNames];
+  }
+
+  checkEnforcementError(enf: any, value: string) {
+    enf.showError = !(value && value.length > 0);
+  }
+
+  submitEnforcementCheck(enf: any, idx: number) {
+    this.checkEnforcementError(enf, enf?.comments);
+    if (!enf.showError) {
+      // For minimal change we submit directly; if you want a confirmation dialog, insert it here.
+      this.submitEnforcement(enf, idx);
+
+    }
+  }
+
+  submitEnforcement(enf: any, idx: number) {
+    enf.disableSubmit = true;
+
+    const now = new Date();
+    const dateString = `${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
+    const userName = `${this.userData?.firstname || ''} ${this.userData?.lastname || ''}`.trim();
+    const userComment = `${enf.comments}`;
+
+    const conversationHistory = (enf.mde_comment || '') ?
+      enf.mde_comment + '\n' + userComment :
+      userComment;
+
+    const enforcementRefs: any[] = enf.enforcementRefs?.length
+      ? enf.enforcementRefs
+      : [{ id: enf.mde_enforcementid || enf.enforcementId || enf.id, mde_comment: enf.mde_comment || '' }];
+
+    const save$ = forkJoin(enforcementRefs.map((ref: any) => {
+      const enforcementRqstBody: any = {
+        enforcementId: ref.id,
+        comments: enf.comments,
+        commentHistory: ref.mde_comment ? ref.mde_comment + '\n' + userComment : userComment,
+        actualCompletionDate: new Date()
+      };
+      return this.enforcementService.saveEnforcement ?
+        this.enforcementService.saveEnforcement(enforcementRqstBody) : of({ data: null });
+    }));
+
+    if (!enf.attachedFiles || enf.attachedFiles.length === 0) {
+      // No files to upload; proceed with save only
+      save$.subscribe(() => {
+        enf.disableSubmit = false;
+        this.postSubmitCleanup(enf, conversationHistory);
+      }, err => {
+        enf.disableSubmit = false;
+        console.error(err);
+      });
+      return;
+    }
+
+    this.showUploadPopup();
+    this.updateUploadProgress(0);
+    const totalFiles = enf.attachedFiles.length * enforcementRefs.length;
+    let uploadedFiles = 0;
+    // One upload per file per enforcement record in this card
+    const uploadObservables: Observable<any>[] = enf.attachedFiles.map((file: File) => {
+      // Convert the Promise<string> returned by fileToBase64 into Observable<string>
+      return from(this.commonService.fileToBase64(file) as Promise<string>).pipe(
+        switchMap((base64Data: string) => forkJoin(enforcementRefs.map((ref: any) => {
+          const attachmentRqstBody = {
+            subjectId: ref.id,
+            filename: file.name,
+            responseguid: ref.id,
+            // CRM needs only the base64 content, without the "data:<type>;base64," prefix
+            documentBody: base64Data?.split(',')[1],
+            notesType: 'enforcement'
+          };
+          return this.enforcementService.uploadFileToServer(attachmentRqstBody).pipe(
+            tap(() => {
+              uploadedFiles++;
+              const percentDone = Math.round((uploadedFiles / totalFiles) * 100);
+              this.updateUploadProgress(percentDone);
+            })
+          );
+        })))
+      );
+    });
+
+    // Run save and uploads in parallel, wait for all to complete
+    forkJoin([save$, forkJoin(uploadObservables)]).subscribe(() => {
+      enf.disableSubmit = false;
+      this.postSubmitCleanup(enf, conversationHistory);
+      this.hideUploadPopup();
+
+    }, error => {
+      enf.disableSubmit = false;
+      this.hideUploadPopup();
+      console.error('Error in submit or upload:', error);
+    });
+  }
+
+  postSubmitCleanup(enf: any, conversationHistory: string) {
+    enf.isSubmitted = true;
+    enf.comments = '';
+    enf.mde_actionitem = enf.mde_actionitem || {};
+    enf.mde_actionitem.mde_actionitemcommenthistory = conversationHistory;
+    this.fetchEnforcementDetails();
+  }
+
+  onListItemClick(selectedItemIdx: number) {
+    this.enforcementList.forEach((v: any, i: number) => {
+      v.isActive = i === selectedItemIdx;
+    });
+
+    if (this.enforcementList[selectedItemIdx].link !== '') {
+      const path = 'executor-dashboard/' + this.enforcementList[selectedItemIdx].link;
+      this.router.navigate([path]);
+    }
+  }
+  toggleDocuments(enf: any): void {
+    enf.showDocuments = !enf.showDocuments;
+
+    // If we are opening the section, and documents haven't been fetched, fetch them.
+    if (enf.showDocuments && enf.fetchedDocuments.length === 0) {
+      this.fetchEnforcementDocuments(enf);
+    }
+  }
+
+  // 💡 NEW METHOD: Fetch documents for a single enforcement item
+  fetchEnforcementDocuments(enf: any): void {
+    // Clear any old documents immediately to prevent flickering
+    enf.fetchedDocuments = [];
+
+    const enforcementId = enf.mde_enforcementid || enf.enforcementId || enf.id;
+
+    if (!enforcementId) {
+      console.warn('Enforcement ID is missing for document fetch.');
+      return;
+    }
+
+    this.enforcementService.fetchAppealDocuments(enforcementId).pipe(
+      switchMap((res: any) => {
+        const encrypted = res?.body?.data ?? res?.data ?? null;
+        if (!encrypted) return of([]);
+        const decrypted = this.commonService.decryptUsingAES256(encrypted);
+        return of(Array.isArray(decrypted) ? decrypted : [decrypted]);
+      })
+    ).subscribe({
+      next: (documents: any[]) => {
+        // Add 'isExisting' flag to each document to mark as from backend
+        enf.fetchedDocuments = documents.map(doc => ({
+          ...doc,
+          isExisting: true
+        }));
+      },
+      error: (err) => {
+        console.error('Error fetching enforcement documents', err);
+        enf.fetchedDocuments = [];
+      }
+    });
+  }
+  // When multiple files selected, append them
+  onEnforcementFileSelected(event: any, enforcementIndex: number) {
+    const selectedFiles: FileList = event.target.files;
+    if (!selectedFiles || selectedFiles.length === 0) return;
+
+    const enforcement = this.enforcementDetail[enforcementIndex];
+
+    if (!enforcement.fileNames) enforcement.fileNames = [];
+    if (!enforcement.attachedFiles) enforcement.attachedFiles = [];
+
+    const MAX_NEW_FILES = 10;
+    const MAX_TOTAL_SIZE = 20 * 1024 * 1024; // 20 MB
+
+    const filesArr = Array.from(selectedFiles);
+
+    // Count only new files (assuming enforcement.attachedFiles only contains new files)
+    const currentNewFilesCount = enforcement.attachedFiles.length;
+
+    // Check max files count including new selections
+    if (currentNewFilesCount + filesArr.length > MAX_NEW_FILES) {
+      event.target.value = '';
+      return !this.isArabic ? alert('You can only attach up to 10 new files.') : alert('يمكنك إرفاق ما يصل إلى 10 ملفات جديدة فقط.');
+    }
+
+    // Calculate total size of newly selected files ONLY
+    const newFilesTotalSize = filesArr.reduce((acc, f) => acc + f.size, 0);
+
+    if (newFilesTotalSize > MAX_TOTAL_SIZE) {
+      event.target.value = '';
+      return !this.isArabic ? alert('Total size of newly selected files exceeds the 20 MB limit. Please select fewer or smaller files.') : alert('يجب ألا يتجاوز الحجم الإجمالي لجميع الملفات المضافة حديثًا 20 ميجابايت.');
+    }
+
+    for (let i = 0; i < filesArr.length; i++) {
+      const file = filesArr[i];
+      enforcement.fileNames.push(file.name);
+      enforcement.attachedFiles.push(file);
+    }
+
+    // Clear the input so same file can be selected again if needed
+    event.target.value = '';
+  }
+
+  // Replace single file at enforcementIndex and fileIndex
+  onEnforcementSingleFileReplace(event: Event, enforcementIndex: number, fileIndex: number) {
+
+    const inputEl = event.target as HTMLInputElement;
+
+    if (!inputEl.files || inputEl.files.length === 0) {
+      console.log('[onEnforcementSingleFileReplace] No files selected');
+      return;
+    }
+
+    const file = inputEl.files[0];
+
+    const enforcement = this.enforcementDetail[enforcementIndex];
+
+    enforcement.fileNames[fileIndex] = file.name;
+    enforcement.attachedFiles[fileIndex] = file;
+
+    // Reset input so same file can be reselected again
+    inputEl.value = '';
+
+    enforcement.fileNames = [...enforcement.fileNames];
+    enforcement.attachedFiles = [...enforcement.attachedFiles];
+
+  }
+
+  // Trigger hidden input file click to replace a specific file
+  private isTriggeringFileInput = false;
+
+  triggerFileInputForIndex(enforcementIndex: number, fileIndex: number) {
+    if (this.isTriggeringFileInput) {
+      console.log('Already triggering file input, skipping to prevent duplicate open');
+      return;
+    }
+    this.isTriggeringFileInput = true;
+
+    const inputId = `fileInput_${enforcementIndex}_${fileIndex}`;
+    const inputElem = document.getElementById(inputId) as HTMLElement;
+    if (inputElem) {
+      inputElem.click();
+    }
+    // Reset the flag after a short delay to allow new triggers later
+    setTimeout(() => {
+      this.isTriggeringFileInput = false;
+    }, 500); // 500 ms delay, adjust as needed
+  }
+  // Show popup and reset progress
+  showUploadPopup() {
+    const overlay = document.querySelector('.upload-overlay') as HTMLElement;
+
+    const popup = document.getElementById('uploadPopup');
+    const progressBar = document.getElementById('uploadProgressBar') as HTMLProgressElement;
+    const progressPercent = document.getElementById('progressPercent');
+
+    if (popup && progressBar && progressPercent) {
+      popup.style.display = 'block';
+      progressBar.value = 0;
+      progressPercent.textContent = '0%';
+    }
+    if (overlay) overlay.style.display = 'block';
+
+  }
+
+  // Update progress
+  updateUploadProgress(percent: number) {
+    // console.log('updateUploadProgress called with percent:', percent);  // <-- DEBUG 
+
+    const progressBar = document.getElementById('uploadProgressBar') as HTMLProgressElement;
+    const progressPercent = document.getElementById('progressPercent');
+
+
+    if (progressBar && progressPercent) {
+      progressBar.value = percent;
+      progressPercent.textContent = `${percent}%`;
+      this.cd.detectChanges();
+
+    }
+  }
+
+  // Hide popup
+  hideUploadPopup() {
+    const popup = document.getElementById('uploadPopup');
+    if (popup) {
+      popup.style.display = 'none';
+    }
+    const overlay = document.querySelector('.upload-overlay') as HTMLElement;
+    if (overlay) overlay.style.display = 'none';
+  }
+}
+

@@ -1,0 +1,32 @@
+.progressTracker {
+    font-size: .9vw;
+    max-height: 37.64vw;
+    overflow-y: auto;
+}
+.trackerTitle {
+    font-weight: normal;
+}
+
+.customTable th{
+    font-family: 'Radikal Medium';
+   font-weight: normal;
+}
+.customTable td{
+    font-family: 'Radikal Light';
+   font-weight: normal;
+}
+
+.showTxt {
+    color: #000C5A !important;
+    font-weight: normal;
+    text-decoration: underline;
+    cursor:pointer;
+}
+
+.midAlign {
+    text-align: center;
+}
+
+.rightAlign {
+    text-align: right;
+}

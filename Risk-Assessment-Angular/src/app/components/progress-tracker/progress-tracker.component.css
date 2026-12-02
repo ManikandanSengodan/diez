@@ -1,0 +1,40 @@
+.progressTracker {
+    padding-top: 2.73vw;
+    padding-left: 2.73vw;
+    max-height: 37.64vw;
+    overflow-y: auto;
+    font-size: .9vw;
+}
+
+/* .progressTracker table td, .progressTracker table th {
+    padding-top: .97vw;
+    padding-bottom: .97vw;  
+}
+
+.progressTracker table td:first-child, .progressTracker table th:first-child {
+    padding-left: .91vw;
+    padding-right: .91vw;
+} */
+
+.midAlign {
+    text-align: center;
+}
+
+.tip {
+    /* font-size:.85vw; */
+    font-size: .95vw;
+    width:100%;
+}
+
+.showTxt {
+    color: #000C5A!important;
+    font-weight: normal;
+    text-decoration: underline;
+    cursor:pointer;
+    font-size: .9vw;
+}
+
+
+.rightAlign {
+    text-align: right;
+}

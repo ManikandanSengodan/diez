@@ -1,0 +1,80 @@
+.clickHere {
+    /* color: #B90B28; */
+    color: #df1831;
+}
+
+.contactExistErr {
+    /* color: #B90B28; */
+    color: #df1831;
+    font-weight: normal;
+    font-size:1.09vw;
+    padding: 0.607vw;
+    padding-bottom: 0vw;
+    text-align: left;
+}
+
+.logoImg {
+    padding-left: 0.30vw!important;
+}
+
+.countryPlus, .countrycode, .mobile {
+    display: inline-block;
+}
+
+.mobileDiv {
+    width: 100%;
+}
+
+.passwordNote {
+    font-size: 1vw;
+}
+
+/* .countryPlus {
+    width: 5%;
+    border: 
+} */
+
+.countrycode {
+    width: 40%;
+}
+
+.mobile {
+    width: 60%;
+}
+
+.emiratesLabel {
+    color: #fff;
+    margin-bottom:0.18vw;
+    font-size:.97vw;
+}
+.emiratesDiv {
+    display: flex;
+    align-items: baseline;
+}
+
+.emiratesDiv input.form-control {
+    padding: 1.21vw 0.607vw 1.21vw 0.607vw !important;
+    text-align: center;
+}
+.emiratesDiv div:first-child {
+    width: 16%;
+}
+
+.emiratesDiv div:nth-child(3) {
+    width: 21%;
+}
+
+.emiratesDiv div:nth-child(5) {
+    width: 31%;
+}
+
+.emiratesDiv div:last-child {
+    width: 11%;
+}
+
+.emiratesDash {
+    color: #fff;
+    font-size:.1.21vw;
+    width: 7%;
+    text-align: center;
+}

@@ -1,0 +1,500 @@
+.action-item-container {
+    font-size: .9vw;
+    /* max-height: 37.64vw; */
+    overflow-y: auto;
+}
+
+.action-item-section-header {
+    /* font-weight: normal;
+    color: #ad833b; */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-font {
+    font-weight: normal;
+}
+
+
+.plan-buttons-container {
+    display: flex;
+    margin-top: 0.2vw;
+}
+
+/* .plan-buttons-container>button:first-child {
+    padding-left: 0;
+} */
+
+.plan-button {
+    border: none;
+    background-color: transparent;
+    font-weight: normal;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.midAlign {
+    text-align: center;
+}
+
+.rightAlign {
+    text-align: right;
+}
+
+.plan-buttons {
+    max-width: 20%;
+}
+
+.action-item-header {
+    display: flex !important;
+    padding-bottom: 1vw;
+}
+
+.action-item-footer {
+    display: flex !important;
+    padding-top: 1vw;
+}
+
+.action-item-date {
+    min-width: 10vw;
+}
+
+.comment {
+    /* font-size:.85vw; */
+    font-size: .95vw;
+}
+
+.w-70 {
+    width: 70%;
+}
+
+.mr-1 {
+    margin-right: 1vw;
+}
+
+.ml-1 {
+    margin-left: 1vw;
+}
+
+.action-item-interaction {
+    display: flex;
+    align-items: center;
+}
+
+.action-item-submit {
+    padding: 0.8vw 1.5vw;
+    max-width: fit-content;
+}
+
+.action-plan-page .errMsg {
+    position: unset;
+}
+
+.action-plan-page input[type="file"] {
+    border-top: .8vw solid #A5DCE5;
+    border-bottom: .8vw solid #A5DCE5;
+    border-right: 1.5vw solid #A5DCE5;
+    border-left: 1.5vw solid #A5DCE5;
+    border-radius: 0.607vw;
+}
+
+.action-item-download {
+    padding: 1vw;
+    font-size: .95vw;
+}
+
+.action-item-submit-container {
+    margin-top: 0.7vw;
+    display: flex;
+}
+
+.action-item-submit-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.notes-icon {
+    width: 1vw;
+    margin: 0.5vw;
+    cursor: pointer;
+}
+
+input[type="file"] {
+    outline: 0.1vw dashed #ddd;
+    border: 0.7vw solid #F5F4F4;
+    /* border: 1.4vw solid #DEE2E6; */
+    box-sizing: border-box;
+    /* display: inline-block; */
+    margin: 0;
+    position: relative;
+    overflow: hidden;
+    width: 10vw;
+    font-size: 0.79vw;
+    font-weight: normal;
+    -webkit-appearance: none;
+    -webkit-box-sizing: border-box;
+    /* z-index: 2; */
+    border-radius: 0.607vw;
+    padding: 0.54vw 0.557vw;
+    margin-left: 0vw !important;
+}
+
+input[type="file"]:before {
+    background-color: #fff;
+    content: '';
+    display: block;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    /* z-index: 11; */
+    background-image: url('../../../assets/images/document.svg');
+    background-repeat: no-repeat;
+    background-size: 12px;
+    background-position: right;
+    background-position-x: 68px;
+}
+
+input[type="file"]::-webkit-file-upload-button {
+    background: #fff;
+    color: #525252;
+    font: inherit;
+    padding: 0;
+    position: relative;
+    border: none;
+    text-align: left;
+    position: relative;
+    z-index: 100;
+    -webkit-appearance: none;
+}
+
+.index-circle {
+    display: inline-flex;
+    height: 2.5vw;
+    width: 2.5vw;
+    background-color: #5AC4B8;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.action-item-title {
+    display: flex;
+    align-items: center;
+    padding-left: 0.5vw;
+    padding-right: 0.5vw;
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+}
+
+.redbtn {
+    background: #df1831;
+    color: #fff;
+    padding: .4vw;
+    border-radius: .2vw;
+}
+
+.redbtn-div {
+    margin-bottom: .4vw;
+}
+
+.redtext {
+    color: #df1831;
+}
+
+.right-list div {
+    margin-bottom: .3vw;
+}
+
+.plan-button {
+    margin-right: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.notes-icon {
+    width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    cursor: pointer;
+}
+
+.errMsg {
+    color: #d9534f;
+    margin-left: 8px;
+    font-size: 12px;
+}
+
+.action-item-interaction .comment {
+    margin-top: 8px;
+    width: 100%;
+    min-height: 56px;
+    margin-right: 10px;
+}
+
+.action-item-submit-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.docshow {
+    text-decoration: none;
+    color: #000;
+}
+
+.file-list {
+    list-style-type: none;
+}
+
+.mw-50p {
+    min-width: 50%;
+}
+
+.del-icon {
+    width: 10px;
+    height: 10px;
+}
+.action-item-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.enforcement-sumary{
+    column-gap: 1rem;
+}
+.action-item-title,
+.action-item-violation {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.action-item-title-ar{
+    direction: rtl;
+    text-align: right;
+}
+.right-list{
+        flex: 0 0 auto;
+        min-width: max-content;
+        white-space: nowrap;
+}
+.action-item-header .index-circle {
+    flex-shrink: 0;
+}
+/* Gap between the violation/article/reference block and the action item list */
+.action-items-list {
+    clear: both;
+    padding-top: 1rem;
+}
+
+/* Left panel: Violation / Article / Reference aligned as label + value columns */
+.violation-details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 0.75rem;
+    row-gap: 0.35rem;
+}
+.violation-details .detail-row {
+    display: contents;
+}
+.violation-details .detail-label {
+    font-weight: bold;
+    white-space: nowrap;
+}
+.violation-details .detail-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.violation-details.rtl {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Action items: circles in one column, names start at the same position */
+.action-items-list .action-item-header {
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+.action-items-list .action-item-title {
+    padding-left: 0;
+    padding-right: 0;
+    min-height: 2.5vw;
+}
+
+/* "Click here to resolve" link-style button under each action item */
+.action-items-list .action-item-title {
+    flex-direction: column;
+    align-items: flex-start;
+}
+.action-items-list .action-item-title-ar {
+    /* direction is rtl here, so flex-start is the right edge */
+    align-items: flex-start;
+}
+.resolve-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-top: 0.2rem;
+    color: #0d6efd;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: normal;
+}
+
+/* Warning 1 / 2 / 3 columns */
+.warning-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0.5rem 0 1rem;
+}
+.warning-grid.rtl {
+    direction: rtl;
+    text-align: right;
+}
+.warning-col {
+    border: 1px solid #d6dde6;
+    border-radius: 6px;
+    padding: 0.75rem;
+    background: #fff;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.warning-col.not-issued {
+    opacity: 0.55;
+    filter: blur(0.6px);
+}
+.warning-title {
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 0.5rem;
+}
+.warning-line {
+    margin-bottom: 0.25rem;
+}
+.status-issued,
+.status-not-issued {
+    color: #df1831;
+}
+.warning-note {
+    margin-top: 0.6rem;
+    font-size: 0.9em;
+}
+@media (max-width: 768px) {
+    .warning-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Warnings + comment history span the full card width (below the left/right panels) */
+.enforcement-full-width {
+    width: 100%;
+    clear: both;
+}
+.warning-grid {
+    width: 100%;
+}
+.warning-line b {
+    margin-inline-end: 0.25rem;
+}
+a.resolve-btn {
+    display: inline-block;
+}
+
+/* Violation number circle (dark navy) with the details and action items beside it */
+.violation-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+.violation-block.rtl {
+    direction: rtl;
+}
+.violation-body {
+    flex: 1;
+    min-width: 0;
+}
+.violation-circle {
+    background-color: #0A1E5E;
+    flex-shrink: 0;
+}
+
+/* Action item circles show Roman numerals; longer numerals widen into a pill */
+.roman-circle {
+    width: auto;
+    min-width: 2.5vw;
+    padding: 0 0.5vw;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+/* Warning 1 / 2 / 3 titles use the same red badge as the Status in the right panel */
+.warning-title {
+    margin-bottom: 0.75rem;
+}
+.warning-title .redbtn {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+}
+.warning-title .warning-title-text {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+}
+
+/* Total / pending action item summary under Inspection */
+.action-item-summary {
+    width: auto;
+    min-width: 22rem;
+    background: #fff;
+}
+.action-item-summary th,
+.action-item-summary td {
+    text-align: center;
+    padding: 0.4rem 1rem;
+}
+
+/* Right-side panel removed: violation details use the full card width */
+.enforcement-summary .action-item-main {
+    width: 100%;
+}
+
+/* "Remediation Action Items" heading above the action item list */
+.remediation-heading {
+    font-weight: bold;
+    margin-bottom: 0.75rem;
+}
+
+/* Issued warnings: red badge with more breathing room */
+.warning-col {
+    padding: 1rem;
+}
+.warning-title {
+    margin-bottom: 1rem;
+}
+.warning-title .redbtn,
+.warning-title .warning-title-text {
+    padding: 0.4rem 1rem;
+}
+.warning-line {
+    margin-bottom: 0.5rem;
+}
+.warning-note {
+    margin-top: 1rem;
+}
+
+/* Header totals below Assessment Name */
+.action-item-section-header .header-font + .font-radikal-light {
+    margin-inline-start: 0.25rem;
+}
+
+/* Summary table centred on the page (header text lines stay aligned to the start) */
+.action-item-section-header > div {
+    width: 100%;
+}
+.action-item-summary {
+    margin-left: auto;
+    margin-right: auto;
+}

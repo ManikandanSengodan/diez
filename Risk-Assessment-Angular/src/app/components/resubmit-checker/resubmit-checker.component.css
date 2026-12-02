@@ -1,0 +1,60 @@
+.rejectedSection {
+    padding-top: 2.73vw;
+    padding-left: 2.73vw;
+    padding-right: 1.52vw;
+    max-height: 37.64vw;
+    overflow-y: auto;
+}
+
+.rejectedQuesDiv {
+    background-color: #dadada;
+    padding: 1.21vw;
+    border-radius: 0.30vw;
+}
+
+.innerDiv {
+    background-color: #fff;
+    padding: 0.607vw;
+    border-radius: 0.18vw;
+    /* cursor:pointer; */
+}
+
+.quesNo {
+    /* color: #d29822!important; */
+    color: #ad833b!important;
+    margin-right: 0.607vw;
+}
+
+.rejectedLabel {
+    font-weight: normal;
+    margin-bottom: .91vw;
+    color:#ad833b!important;
+}
+
+.commentHistory {
+    text-decoration: underline;
+    /* color: #b90b28; */
+    color: #ad833b;
+    font-size:.91vw;
+    margin-top: 0.30vw;
+    cursor: pointer;
+}
+
+.comments {
+    color: #ad833b;
+}
+
+
+.resubmitWithComments {
+    display: flex;
+    justify-content: space-between;
+}
+
+.resubmit button {
+    /* background-color: #d29822!important; */
+    background-color: #ad833b!important;
+    border: none;
+    font-size:.97vw;
+    padding-left: 1.21vw;
+    padding-right: 1.21vw;
+}

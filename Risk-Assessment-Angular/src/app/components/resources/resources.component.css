@@ -1,0 +1,60 @@
+.resourcesSection {
+    padding-top: 6.07vw;
+    padding-left: 2.73vw;
+    padding-right: 1.52vw;
+    max-height: 37.64vw;
+    overflow-y: auto;
+}
+
+.userGuidanceDiv {
+    text-align: center;
+    font-weight: normal;
+    background-color: #EDF6FF;
+    /* padding: 2.43vw 0.607vw 5.464vw; */
+    padding: 5.43vw 8.607vw 6.464vw;
+    border-radius: 20px;
+}
+
+.userGuidanceUrl {
+    display: flex;
+    width: 100%;
+    justify-content: space-evenly;
+}
+
+.urlDiv {
+    /* width: 30%; */
+    /* font-size:0.9vw; */
+    font-size: 16px; 
+    display: flex;
+}
+
+.urlDiv p:first-child {
+    font-family: 'Radikal Light';
+    margin-bottom: 0;
+    font-weight: 300;
+    color:#000000 ;
+}
+
+.urlDiv p:last-child {
+    font-family: 'Radikal Trial';
+    margin-bottom: 0;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 500;
+    color:#000000 ;
+}
+
+
+.userGuidanceHeader {
+    /* padding: 0.607vw; */
+    padding: 5px 0;
+    font-size:1.3vw;
+    font-weight: 500;
+    color: #000;
+}
+
+.userGuidanceImg img {
+    height: 3vw;
+
+}
+

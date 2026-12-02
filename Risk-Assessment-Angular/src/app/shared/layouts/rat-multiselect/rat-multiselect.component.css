@@ -1,0 +1,98 @@
+.drop-toggle{
+    border-radius: 0vw;
+   
+    font-size: 0.79vw;
+    line-height: 2.5;
+    font-weight: normal;
+    color: #525252;
+    width: 100%;
+    background-color: #fff;
+    text-align: left;
+    line-height: 2vw;
+    min-height: 2.79vw;
+}
+
+
+
+.drop-toggle.btn:hover{
+    background-color: #fff!important;
+   
+}
+
+
+
+.rightAlign {
+    text-align: right;
+}
+
+.arabicAlign {
+    display: flex;
+    flex-direction: row-reverse;
+}
+
+.arabicRightAlign {
+    left: unset!important;
+    right: 0vw;
+    top: 0vw!important;
+}
+
+.drop-show {
+    padding: 0.607vw;
+    width: 100%;
+    background-color: #FFF;
+    position: absolute;
+    z-index: 100;
+    box-shadow: 0 0.364vw 0.607vw rgb(0 0 0 / 15%);
+    margin-left: 0.06vw;
+    max-height: 13.3vw;
+    /* max-height: 11.7vw; */
+    overflow-y: scroll;
+}
+.drop-show .eachOption{
+    position: relative;
+}
+.drop-show .eachOption input{
+    height: .85vw;
+    width: .85vw;
+    vertical-align: middle;
+    
+}
+.drop-show .eachOption span{
+    margin-left: 0.364vw;
+}
+
+.drop-show .eachOption.arabicAlign span{
+    margin-right: 0.364vw;
+    margin-left: 0vw;
+}
+
+.tickDiv {
+    display: inline-block;
+    color: #525252;
+    font-size: 0.79vw;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.tick {
+    position: absolute;
+    background-color: #fff;
+    z-index: 100;
+    border: 0.06vw solid #000;
+    height: .91vw;
+    width: .85vw;
+    top: 0.364vw;
+    left: 0;
+}
+
+
+.tick img {
+    height: .667vw;
+    margin-top: -0.546vw;
+    margin-left: 0.06vw;
+}
+
+.error-container {
+  margin-top: 0.25rem;
+  min-height: 2.2em;
+}

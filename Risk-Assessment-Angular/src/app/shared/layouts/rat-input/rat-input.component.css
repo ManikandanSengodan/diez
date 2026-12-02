@@ -1,0 +1,10 @@
+.count-text {
+    /* line-height: 2vw; */
+    color: #525252;
+    font-size: .73vw;
+}
+
+.error-container {
+    margin: 0.3vw 0 0 0.3vw;
+    min-height: 2.2em;
+}

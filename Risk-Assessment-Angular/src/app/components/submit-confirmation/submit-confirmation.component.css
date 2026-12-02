@@ -1,0 +1,41 @@
+.notification {
+    padding: 1.82vw;
+    font-size:1vw;
+    font-weight:bold;
+    text-align: center;
+}
+
+.notification p {
+    margin-bottom: 0.2vw;
+}
+
+.okayBtn {
+    display: flex;
+    justify-content: center;
+}
+
+.okayBtn button, .okayBtn button:hover{
+    background-color: #000C5A;
+    border:none;
+    width: 6.07vw;
+    font-size: 1.04vw;
+}
+
+.okayBtn button.cancelBtn, .okayBtn button.cancelBtn:hover{
+    background-color: #B6D4EB;
+    font-size: 1.04vw;
+    color:#000;
+}
+
+.marginRightBtn {
+    margin-right:1.21vw;
+}
+
+.rightArabicBtn {
+    margin-left: 1.21vw;
+    margin-right: 0vw;
+}
+
+.arabicOkay {
+    flex-direction: row-reverse;
+}

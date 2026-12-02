@@ -1,0 +1,627 @@
+<div class="rightComp action-plan-page" [dir]="isArabic ? 'rtl' : 'ltr'">
+  <div class="col-12 action-item-container" *ngIf="!this.actionItems || this.actionItems.length === 0"
+    [ngStyle]="{'text-align': isArabic ? 'right' : 'left'}">
+    <ng-container *ngIf="!isArabic">Nothing to see here!! No appeal is pending</ng-container>
+    <ng-container *ngIf="isArabic">لا يوجد ما يمكن عرضه حالياً! لا توجد أي طلبات تظلم قيد الانتظار</ng-container>
+  </div>
+
+  <div class="col-12 action-item-container" *ngIf="this.actionItems && this.actionItems.length > 0">
+    <div class="action-item-section-header mb-3" [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
+      <div>
+        <div *ngIf="!isArabic">
+          <span class="header-font">Assessment Name:</span>
+          <span class="font-radikal-light"> {{ assessmentName || '-' }}</span>
+        </div>
+        <div *ngIf="isArabic" style="text-align: right;">
+          <span class="header-font">:اسم التقييم</span>
+          <span class="font-radikal-light"> {{ assessmentName || '-' }}</span>
+        </div>
+
+        <div *ngIf="!isArabic" class="mt-1">
+          <span class="header-font">Inspection:</span>
+          <span class="font-radikal-light"> {{ inspection || '-' }}</span>
+        </div>
+        <div *ngIf="isArabic" style="text-align: right;">
+          <span class="header-font">:التفتيش</span>
+          <span class="font-radikal-light"> {{ inspection || '-' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="select-title" [style.text-align]="isArabic ? 'right' : 'left'">
+      <ng-container *ngIf="!isArabic">Select action to appeal</ng-container>
+      <ng-container *ngIf="isArabic">اختر إجراءً للتظلّم</ng-container>
+    </div>
+
+    <div class="fine-cards">
+      <div class="customTable fine-card" *ngFor="let item of actionItems; let i = index"
+        [dir]="isArabic ? 'rtl' : 'ltr'">
+        <label class="card-checkbox" style="float: none;">
+          <input type="checkbox" [checked]="item.selected" (change)="toggleSelect(item, $event)" />
+        </label>
+
+        <!-- Current warning of this appeal (red badge, centred above the title) -->
+        <div class="appeal-warning" *ngIf="getAppealWarningLabel(item.raw)">
+          <span class="appeal-warning-badge">{{ getAppealWarningLabel(item.raw) }}</span>
+        </div>
+
+        <!-- Appeal title -->
+        <div class="appeal-title" [style.text-align]="isArabic ? 'right' : 'left'">
+          <ng-container *ngIf="!isArabic">{{ item.appealTitle || '-' }}</ng-container>
+          <ng-container *ngIf="isArabic">عنصر الإجراء</ng-container>
+        </div>
+
+        <!-- Violation number (1, 2, ...) followed by the violation details and its action items -->
+        <div class="violation-block">
+        <div class="index-circle violation-circle"><span><b>{{ i + 1 }}</b></span></div>
+        <div class="violation-body">
+        <!-- Violation Description, Article, Legal Reference: label column + value column -->
+        <div class="violation-details">
+          <div class="detail-row">
+            <span class="detail-label">
+              <ng-container *ngIf="!isArabic">Violation Description:</ng-container>
+              <ng-container *ngIf="isArabic">وصف المخالفة:</ng-container>
+            </span>
+            <span class="detail-value font-radikal-light">
+              <ng-container *ngIf="!isArabic">{{ item.violation || '-' }}</ng-container>
+              <ng-container *ngIf="isArabic">{{ item.violationArabic || item.violation || '-' }}</ng-container>
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">
+              <ng-container *ngIf="!isArabic">Article:</ng-container>
+              <ng-container *ngIf="isArabic">شرط:</ng-container>
+            </span>
+            <span class="detail-value font-radikal-light">
+              <ng-container *ngIf="!isArabic">{{ item.article || '-' }}</ng-container>
+              <ng-container *ngIf="isArabic">{{ item.articleArabic || item.article || '-' }}</ng-container>
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">
+              <ng-container *ngIf="!isArabic">Legal Reference:</ng-container>
+              <ng-container *ngIf="isArabic">المرجع القانوني:</ng-container>
+            </span>
+            <span class="detail-value font-radikal-light">{{ item.reference || '-' }}</span>
+          </div>
+        </div>
+
+        <!-- Action items of this appeal, each with its clause number -->
+        <div class="action-items-list">
+          <div class="action-item-row"
+            *ngFor="let actionItem of (item.actionItemList?.length ? item.actionItemList : [{ mde_name: item.title, mde_clausenumberonactionitem: item.clauseNumber }]); let ai = index">
+            <div class="index-circle roman-circle">
+              <span><b>{{ toRoman(ai + 1) }}</b></span>
+            </div>
+            <div class="action-item-text">
+              <div>{{ actionItem?.mde_name || '-' }}</div>
+              <div class="clause-number">
+                <ng-container *ngIf="!isArabic">Clause Number:</ng-container>
+                <ng-container *ngIf="isArabic">رقم البند:</ng-container>
+                <span class="font-radikal-light"> {{ actionItem?.mde_clausenumberonactionitem || '-' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+        </div>
+
+        <div class="fine-grid" [style.justify-content]="isArabic ? 'flex-end' : 'flex-start'">
+          <div class="fine-field" [style.text-align]="isArabic ? 'right' : 'left'">
+            <label>
+              <ng-container *ngIf="!isArabic">Fine Amount</ng-container>
+              <ng-container *ngIf="isArabic">قيمة الغرامة</ng-container>
+            </label>
+            <input class="form-control" type="text" [value]="item.fine | number:'1.2-2'" readonly
+              dir="{{ isArabic ? 'rtl' : 'ltr' }}" />
+          </div>
+
+          <!-- Attach Documents Section -->
+          <div class="fine-field" [attr.id]="'attachmentsection_'+i" class="collapse mw-50p"
+            [style.text-align]="isArabic ? 'right' : 'left'">
+            <label>
+              <ng-container *ngIf="!isArabic">Attach the supporting Documents</ng-container>
+              <ng-container *ngIf="isArabic">إرفاق المستندات الداعمة</ng-container>
+            </label>
+            <div class="file-wrap" [dir]="isArabic ? 'rtl' : 'ltr'">
+              <label class="upload-btn" [attr.for]="'file-input-' + i" [style.text-align]="isArabic ? 'right' : 'left'">
+                <div class="upload-left">
+                  <div class="upload-placeholder">
+                    <ng-container *ngIf="item.documentName; else defaultText">
+                      <div class="doc-name">{{ item.documentName }}</div>
+                      <div class="small-note" [style.text-align]="isArabic ? 'right' : 'left'">
+                        <ng-container *ngIf="!isArabic">Click to attach</ng-container>
+                        <ng-container *ngIf="isArabic">انقر للإرفاق</ng-container>
+                      </div>
+                    </ng-container>
+                    <ng-template #defaultText>
+                      <div class="upload-text" [style.text-align]="isArabic ? 'right' : 'left'">
+                        <ng-container *ngIf="!isArabic">Upload Documents</ng-container>
+                        <ng-container *ngIf="isArabic">تحميل المستندات</ng-container>
+                      </div>
+                    </ng-template>
+                  </div>
+                </div>
+                <div class="upload-right" aria-hidden="true" [style.float]="isArabic ? 'left' : 'right'">
+                  <!-- svg icon -->
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <path d="M8 7l4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round" />
+                    <rect x="3" y="13" width="18" height="8" rx="2" stroke="currentColor" stroke-width="1.2"
+                      fill="none" />
+                  </svg>
+                </div>
+              </label>
+              <input id="{{'file-input-' + i}}" type="file" name="{{'files-' + i}}" (change)="onFileChange($event, i)"
+                multiple class="visually-hidden-file-input" />
+            </div>
+            <div *ngFor="let f of item.files; let fi = index" class="file-row"
+              [style.text-align]="isArabic ? 'right' : 'left'">
+              <span>{{ fi + 1 }}. {{ f.name }}</span>
+              <label>
+                <img src="../../../assets/images/delete.png" alt="Delete" class="del-icon"
+                  (click)="onDeleteNewFile(i, fi)" />
+              </label>
+            </div>
+            <div class="muted-note" [style.text-align]="isArabic ? 'right' : 'left'">
+              {{ item.files?.length ?? 0 }} <ng-container *ngIf="!isArabic">file{{ (item.files?.length ?? 0) === 1 ? ''
+                : 's' }} selected</ng-container><ng-container *ngIf="isArabic">ملف{{ (item.files?.length ?? 0) === 1 ?
+                '' : 'ات' }} تم تحديد</ng-container>
+            </div>
+
+            <div *ngIf="item.selected && fetchedDocuments && fetchedDocuments.length > 0" class="document-section mt-3"
+              [style.text-align]="isArabic ? 'right' : 'left'">
+              <button class="p-0 d-flex align-items-center docshow" (click)="toggleDocuments()"
+                [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
+                <h6 class="mb-0 me-2">
+                  <ng-container *ngIf="!isArabic">Attached Documents ({{fetchedDocuments.length}})</ng-container>
+                  <ng-container *ngIf="isArabic">المستندات المرفقة ({{fetchedDocuments.length}})</ng-container>
+                </h6>
+                <span class="toggle-icon">
+                  <svg *ngIf="!showDocuments" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <svg *ngIf="showDocuments" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+              <div *ngIf="showDocuments" class="mt-2" [style.text-align]="isArabic ? 'right' : 'left'">
+                <div *ngFor="let document of fetchedDocuments; let i = index" class="d-flex align-items-baseline"
+                  [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
+                  <span class="document-index me-2">{{ i + 1 }}.</span>
+                  <span class="document-name">{{ document.filename }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- buttons for comments / upload toggle -->
+        <div *ngIf="!appealHistorical" class="plan-buttons-container mt-3 d-flex" [ngStyle]="{
+    'flex-direction': isArabic ? 'row-reverse' : 'row',
+    'justify-content': isArabic ? 'flex-end' : 'flex-start'
+  }">
+          <button type="button" class="plan-button" data-bs-toggle="collapse"
+            [attr.data-bs-target]="'#commentsbox_' + i" aria-expanded="false">
+            <ng-container *ngIf="!isArabic">Comment</ng-container>
+            <ng-container *ngIf="isArabic">تعليق</ng-container>
+          </button>
+
+          <button type="button" class="plan-button" data-bs-toggle="collapse"
+            [attr.data-bs-target]="'#attachmentsection_' + i" aria-expanded="false">
+            <ng-container *ngIf="!isArabic">Upload</ng-container>
+            <ng-container *ngIf="isArabic">رفع</ng-container>
+          </button>
+        </div>
+
+        <div class="upload-overlay"></div>
+        <div id="uploadPopup" class="upload-popup" [style.text-align]="isArabic ? 'right' : 'left'">
+          <p *ngIf="!isArabic">Uploading files, please wait...</p>
+          <p *ngIf="isArabic">يتم الآن تحميل الملفات، يُرجى الانتظار.</p>
+          <progress id="uploadProgressBar" value="0" max="100" style="width: 100%; height: 20px;"></progress>
+          <p id="progressPercent">{{uploadProgress}}%</p>
+        </div>
+
+        <!-- Comment history -->
+        <div>
+          <details [ngClass]="isArabic ? 'pull-right' : 'pull-left'" [style.text-align]="isArabic ? 'right' : 'left'">
+            <summary>
+              <ng-container *ngIf="!isArabic">Comment History</ng-container>
+              <ng-container *ngIf="isArabic">سجل التعليقات</ng-container>
+            </summary>
+            <div style="white-space: pre-wrap; font-family: monospace; direction: {{isArabic ? 'rtl' : 'ltr'}};">
+              {{ sanitizeComment(item.commentHistory) }}
+            </div>
+          </details>
+        </div>
+
+        <!-- comment textarea -->
+        <textarea class="form-control comment w-70 collapse" [placeholder]="!isArabic ? 'Enter here' : 'أدخل هنا'"
+          [attr.id]="'commentsbox_'+i" (input)="onCommentChange($event, i)" (keyup)="onKeyup($event, i)"
+          [disabled]="appealHistorical" [style.text-align]="isArabic ? 'right' : 'left'"
+          dir="{{ isArabic ? 'rtl' : 'ltr' }}">{{ item?.comments || '' }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appeal form -->
+  <div class="appeal-form mt-4" [style.text-align]="isArabic ? 'right' : 'left'">
+    <div>
+      <ng-container *ngIf="!isArabic">Appeal Form</ng-container>
+      <ng-container *ngIf="isArabic">نموذج التظلّم</ng-container>
+    </div>
+
+    <ul class="appeal-tabs p-0" [ngClass]="isArabic ? 'flex-row-reverse text-right' : 'flex-row text-left'"
+      [style.justifyContent]="isArabic ? 'flex-end' : 'flex-start'">
+      <li type="button" class="tab" *ngFor="let t of appealTabs; let idx = index"
+        [class.active]="activeAppealTab === idx" [class.font-radikal-light]="activeAppealTab != idx"
+        (click)="activeAppealTab = idx" [style.textAlign]="isArabic ? 'right' : 'left'">
+
+        >
+        {{ t }}
+      </li>
+    </ul>
+
+    <div class="appeal-tab-content" [dir]="isArabic ? 'rtl' : 'ltr'">
+      <!-- GUIDELINES -->
+      <div *ngIf="activeAppealTab === 0" class="tab-panel" [style.text-align]="isArabic ? 'right' : 'left'">
+        <div class="guidelines">
+          <h3>
+            <ng-container *ngIf="!isArabic">Appeal grace Period</ng-container>
+            <ng-container *ngIf="isArabic">مهلة تقديم التظلّم</ng-container>
+          </h3>
+          <ul>
+            <li>
+              <ng-container *ngIf="!isArabic">
+                Client has <strong>30 Calendar days</strong> starting from the date of receiving the UBO Violation
+                Decision
+                from DIEZA to appeal and ensure providing the signed form, that must be properly filled by selecting
+                the exact warning client is appealing against it (1st, 2nd or/and 3rd) with the amount. Only information
+                on this signed form will be considered.
+              </ng-container>
+              <ng-container *ngIf="isArabic">
+                يحق للمتعامل تقديم تظلم خلال <strong>30 يوماً تقويمياً</strong> تبدأ من تاريخ استلام قرار مخالفة
+                المستفيد الحقيقي الصادر
+                عن سلطة دبي للمناطق الاقتصادية المتكاملة. ويجب تقديم النموذج بعد تعبئته حسب الأصول وتوقيعه، مع
+                تحديد الإنذار محل التظلم بدقة، سواء كان الإنذار الأول أو الثاني أو الثالث، أو أكثر من إنذار، مع بيان
+                مبلغ الغرامة المرتبط به. ولن يُعتد إلا بالمعلومات الواردة في هذا النموذج الموقّع.
+              </ng-container>
+            </li>
+            <li>
+              <ng-container *ngIf="!isArabic">Evidence including the pre-notification inspection email and warnings,
+                must be attached.</ng-container>
+              <ng-container *ngIf="isArabic">يجب إرفاق الأدلة والمستندات الداعمة، بما في ذلك رسالة البريد الإلكتروني
+                الخاصة بالإخطار المسبق بالتفتيش والإنذارات الصادرة.</ng-container>
+            </li>
+            <li>
+              <ng-container *ngIf="!isArabic">For additional information requested by the authority, client has to
+                revert back within the mentioned deadline.</ng-container>
+              <ng-container *ngIf="isArabic">في حال طلبت السلطة أي معلومات إضافية، يجب على المتعامل تقديمها خلال المهلة
+                المحددة في الطلب.</ng-container>
+            </li>
+            <li>
+              <ng-container *ngIf="!isArabic">Reply post any of the above-mentioned deadline will lead to an
+                auto-rejection of appeal request.</ng-container>
+              <ng-container *ngIf="isArabic">يؤدي الرد أو تقديم المستندات بعد انقضاء أي من المهل المذكورة أعلاه إلى رفض
+                طلب التظلم تلقائياً.</ng-container>
+            </li>
+          </ul>
+
+          <h3>
+            <ng-container *ngIf="!isArabic">Appeal procedure</ng-container>
+            <ng-container *ngIf="isArabic">إجراءات تقديم التظلّم</ng-container>
+          </h3>
+          <ul>
+            <li>
+              <ng-container *ngIf="!isArabic">
+                The authorized person has to send an email attaching this form signed with evidence to:
+                <a href="mailto:aml@diez.ae">aml@diez.ae</a>. Subject: UBO Violation - Appeal request-License number.
+              </ng-container>
+              <ng-container *ngIf="isArabic">
+                يجب على الشخص المفوض إرسال رسالة بريد إلكتروني مرفقاً بها هذا النموذج بعد توقيعه، إلى جانب الأدلة
+                والمستندات الداعمة، إلى:
+                <a href="mailto:aml@diez.ae">aml@diez.ae</a>. عنوان الرسالة: مخالفة المستفيد الحقيقي – طلب تظلم – رقم
+                الرخصة.
+              </ng-container>
+            </li>
+            <li>
+              <ng-container *ngIf="!isArabic">An acknowledgement to be received within 5 working days requesting for
+                additional information or stating the fulfillment of the requirements.</ng-container>
+              <ng-container *ngIf="isArabic">سيتم إرسال إشعار باستلام الطلب خلال خمسة أيام عمل، يتضمن طلب تقديم معلومات
+                إضافية، إن وجدت، أو تأكيد استيفاء المتطلبات.</ng-container>
+            </li>
+            <li>
+              <ng-container *ngIf="!isArabic">Client will receive the appeal request' status by the concerned team
+                within <strong>45 days from receiving the acknowledgement email</strong>.</ng-container>
+              <ng-container *ngIf="isArabic">سيتم إخطار المتعامل بحالة طلب التظلم من قبل الفريق المختص خلال 45 يوماً من
+                تاريخ استلام رسالة تأكيد استلام الطلب.</ng-container>
+            </li>
+            <li>
+              <ng-container *ngIf="!isArabic">Note: follow up emails by clients within the mentioned period are not to
+                be considered.</ng-container>
+              <ng-container *ngIf="isArabic">ملاحظة: لن يتم النظر في رسائل المتابعة المرسلة من المتعامل خلال المدة
+                المذكورة أعلاه.</ng-container>
+            </li>
+          </ul>
+
+          <h3>
+            <ng-container *ngIf="!isArabic">Document Required</ng-container>
+            <ng-container *ngIf="isArabic">المستندات المطلوبة</ng-container>
+          </h3>
+
+          <ul>
+            <li>
+              <ng-container *ngIf="!isArabic">Company license</ng-container>
+              <ng-container *ngIf="isArabic">الرخصة التجارية للمنشأة</ng-container>
+            </li>
+            <li>
+              <ng-container *ngIf="!isArabic">Evidence to support the mentioned statement/argument.</ng-container>
+              <ng-container *ngIf="isArabic">الأدلة والمستندات المؤيدة للبيانات أو الدفوع الواردة في طلب
+                التظلم.</ng-container>
+            </li>
+            <li>
+              <ng-container *ngIf="!isArabic">Identity of the person submitting the appeal case, that must be the
+                authorized person to represent the company.</ng-container>
+              <ng-container *ngIf="isArabic">مستند إثبات هوية مقدم طلب التظلم، على أن يكون الشخص المفوض قانوناً بتمثيل
+                المنشأة.</ng-container>
+            </li>
+          </ul>
+
+          <p>
+            <ng-container *ngIf="!isArabic">References:</ng-container>
+            <ng-container *ngIf="isArabic">المراجع:</ng-container>
+          </p>
+
+          <ul>
+            <li>
+              <ng-container *ngIf="!isArabic">Anti-Money Laundering Crimes Legislations | Ministry of Economy -
+                UAE</ng-container>
+              <ng-container *ngIf="isArabic">تشريعات مواجهة جرائم غسل الأموال | وزارة الاقتصاد والسياحة – الإمارات
+                العربية المتحدة</ng-container>
+            </li>
+          </ul>
+        </div>
+      </div>
+            <!-- ENTITY DETAILS -->
+      <div *ngIf="activeAppealTab === 1" class="tab-panel entity-details">
+        <div class="field">
+          <label>Name of Entity:</label>
+          <input id="EntityName" type="text" [(ngModel)]="appealForm.EntityName" name="appealForm.EntityName" readonly>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Incorporation Date:</label>
+            <div class="date-wrapper">
+              <svg class="cal-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="5" width="18" height="16" rx="2" stroke="#9aa6b2" stroke-width="1.2" fill="none" />
+                <path d="M8 3v4M16 3v4" stroke="#9aa6b2" stroke-width="1.2" stroke-linecap="round" />
+                <path d="M3 11h18" stroke="#9aa6b2" stroke-width="1.2" />
+              </svg>
+              <input id="incorporationDate" type="date" [(ngModel)]="appealForm.incorporationDate" name="incDate"
+                readonly>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>License Number:</label>
+            <input class="form-control" type="text" [(ngModel)]="appealForm.licenseNumber" name="licenseNumber"
+              readonly>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Company Address:</label>
+            <input class="form-control" type="text" [(ngModel)]="appealForm.companyAddress" name="companyAddress"
+              readonly>
+          </div>
+          <div class="field">
+            <label>Property Name:</label>
+            <input class="form-control" type="text" [(ngModel)]="appealForm.propertyName" name="propertyName" readonly>
+          </div>
+        </div>
+      </div>
+            <!-- APPELLANT DETAILS -->
+      <div *ngIf="activeAppealTab === 2" class="tab-panel">
+        <div class="field">
+          <label for="fullName">Full Name:</label>
+          <input id="fullName" type="text" [(ngModel)]="appealForm.fullName" name="appFullName" readonly>
+        </div>
+        <div class="field">
+          <label for="designation">Designation in the entity:</label>
+          <input id="designation" type="text" [(ngModel)]="appealForm.designation" name="designation" readonly>
+        </div>
+
+        <label>Valid Contact details:</label>
+        <div class="grid-2">
+          <div class="field">
+            <input type="text" placeholder="Phone" [(ngModel)]="appealForm.phone" name="phone"
+              [attr.readonly]="appealHistorical ? true : null">
+          </div>
+          <div class="field">
+            <input type="text" placeholder="Mobile" [(ngModel)]="appealForm.mobile" name="mobile"
+              [attr.readonly]="appealHistorical ? true : null" required>
+            <div *ngIf="isFieldInvalid('mobile')" class="alert alert-danger">
+              Mobile number is required.
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Valid Email Address:</label>
+            <input type="text" [(ngModel)]="appealForm.email" name="email"
+              [attr.readonly]="appealHistorical ? true : null" required>
+            <div *ngIf="isFieldInvalid('email')" class="alert alert-danger error-message">
+              Email is required.
+            </div>
+          </div>
+          <div class="field">
+            <label>Address:</label>
+            <input type="text" [(ngModel)]="appealForm.address" name="appAddress"
+              [attr.readonly]="appealHistorical ? true : null" required>
+            <div *ngIf="isFieldInvalid('address')" class="alert alert-danger error-message">
+              Address is required.
+            </div>
+          </div>
+        </div>
+      </div>
+
+            <!-- APPEAL DETAILS -->
+      <div *ngIf="activeAppealTab === 3" class="tab-panel">
+        <!-- <div class="field">
+            <label for="submitDate">Appeal submission date: <span class="muted-note">(Date of submission to DIEZA)</span>:</label>
+            <div class="date-wrapper">
+              <svg class="cal-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="5" width="18" height="16" rx="2" stroke="#9aa6b2" stroke-width="1.2" fill="none" />
+                <path d="M8 3v4M16 3v4" stroke="#9aa6b2" stroke-width="1.2" stroke-linecap="round" />
+                <path d="M3 11h18" stroke="#9aa6b2" stroke-width="1.2" />
+              </svg>
+              <input id="submitDate" type="date" [(ngModel)]="appealForm.submitDate" name="submitDate">
+            </div>
+          </div> -->
+
+        <div class="field">
+          <label for="reason">Reason for Appeal: <span class="muted-note">(Name of the article
+              breached)</span>:</label>
+          <input id="reason" type="text" [(ngModel)]="appealForm.reason" name="appealReason" placeholder="Article Name"
+            readonly required>
+        </div>
+
+        <div class="field">
+          <label>Violation Type: <span class="muted-note">(Please select only the violation you are appealing
+              against)</span></label>
+          <div class="checkbox-row">
+            <label class="check">
+              <input type="radio" [checked]="appealForm.violationType === 755020000"
+                (change)="selectViolation(755020000)" disabled> Warning 1
+            </label>
+            <label class="check">
+              <input type="radio" [checked]="appealForm.violationType === 755020001"
+                (change)="selectViolation(755020001)" disabled> Warning 2
+            </label>
+            <label class="check">
+              <input type="radio" [checked]="appealForm.violationType === 755020002"
+                (change)="selectViolation(755020002)" disabled> Warning 3
+            </label>
+            <label class="check">
+              <input type="radio" [checked]="appealForm.violationType === 755020003"
+                (change)="selectViolation(755020003)" disabled> Suspension
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="vioDate">Violation Date: <span class="muted-note">(date of receiving the violation from DIEZA –
+              Supervision Team)</span></label>
+          <div class="date-wrapper">
+            <svg class="cal-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="5" width="18" height="16" rx="2" stroke="#9aa6b2" stroke-width="1.2" fill="none" />
+              <path d="M8 3v4M16 3v4" stroke="#9aa6b2" stroke-width="1.2" stroke-linecap="round" />
+              <path d="M3 11h18" stroke="#9aa6b2" stroke-width="1.2" />
+            </svg>
+            <input id="vioDate" type="date" [(ngModel)]="appealForm.violationDate" name="vioDate" readonly>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="appealAmount">Appeal amount: <span class="muted-note">(for 2nd and 3rd money violation
+              ...)</span></label>
+          <textarea id="appealAmount" [(ngModel)]="appealForm.appealAmount" name="appealAmount" placeholder=""
+            readonly></textarea>
+        </div>
+
+        <div class="field">
+          <label for="appStatement">Appellant Statement: <span class="muted-note">(Please share your
+              statement...)</span></label>
+          <textarea id="appStatement" [(ngModel)]="appealForm.statement" name="appStatement"
+            [attr.readonly]="appealHistorical ? true : null" required></textarea>
+          <div *ngIf="isFieldInvalid('statement')" class="alert alert-danger error-message">
+            Appellant Statement is required.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="evidence">Evidence submitted by Appellant: <span class="muted-note">(Please list all
+              documents...)</span></label>
+          <textarea id="evidence" [(ngModel)]="appealForm.evidenceList" name="evidenceList"
+            [attr.readonly]="appealHistorical ? true : null" required></textarea>
+          <div *ngIf="isFieldInvalid('evidenceList')" class="alert alert-danger error-message">
+            Evidence submitted by Appellant is required.
+          </div>
+        </div>
+      </div>
+
+            <!-- AUTHORIZED PERSON -->
+      <div *ngIf="activeAppealTab === 4" class="tab-panel">
+        <div class="grid-2">
+          <div class="field">
+            <label for="authName">Full Name:</label>
+            <input id="authName" type="text" [(ngModel)]="appealForm.authorizedName" name="authName"
+              [attr.readonly]="appealHistorical ? true : null">
+          </div>
+          <div class="field">
+            <label for="authDate">Date:</label>
+            <div class="date-wrapper">
+              <svg class="cal-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="5" width="18" height="16" rx="2" stroke="#9aa6b2" stroke-width="1.2" fill="none" />
+                <path d="M8 3v4M16 3v4" stroke="#9aa6b2" stroke-width="1.2" stroke-linecap="round" />
+                <path d="M3 11h18" stroke="#9aa6b2" stroke-width="1.2" />
+              </svg>
+              <input id="authDate" type="date" [(ngModel)]="appealForm.authorizedDate" name="authDate"
+                [attr.readonly]="appealHistorical ? true : null">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="idNo">Emirates ID Number:</label>
+            <input id="idNo" type="text" [(ngModel)]="appealForm.idNumber" name="idNo"
+              [attr.readonly]="appealHistorical ? true : null">
+          </div>
+          <div class="field">
+            <label for="sign">Signature:</label>
+            <input id="sign" type="text" [(ngModel)]="appealForm.signature" name="signature" placeholder=""
+              [attr.readonly]="appealHistorical ? true : null" />
+          </div>
+        </div>
+      </div>
+      <!-- ENTITY DETAILS, APPELLANT DETAILS, APPEAL DETAILS, AUTHORIZED PERSON tabs... -->
+      <!-- Add similar direction and text-align styles for all inputs, labels, and containers as above -->
+
+    </div>
+
+    <div class="form-actions mt-3" [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'"
+      style="justify-content: space-between;">
+      <button class="btn back" type="button" (click)="onBack()" [disabled]="activeAppealTab === 0">
+        <ng-container *ngIf="!isArabic">Back</ng-container>
+        <ng-container *ngIf="isArabic">رجوع</ng-container>
+      </button>
+
+      <button class="btn next" type="button" (click)="onNext()" *ngIf="activeAppealTab < appealTabs.length - 1">
+        <ng-container *ngIf="!isArabic">Next</ng-container>
+        <ng-container *ngIf="isArabic">التالي</ng-container>
+      </button>
+    </div>
+
+    <div *ngIf="formError" class="alert alert-danger" role="alert" style="margin-top: 15px;"
+      [style.text-align]="isArabic ? 'right' : 'left'">
+      {{ formError }}
+    </div>
+
+    <button class="btn-lg btn-primary ratButton rightBtn nextButton mt-3" type="button" (click)="initiateAppeal()"
+      *ngIf="!appealHistorical && activeAppealTab === appealTabs.length - 1"
+      [disabled]="isUnderReview || isSubmitDisabled()"
+      [title]="isUnderReview ? (isArabic ? 'التقييم قيد المراجعة' : 'Assessment Under Review') : ''">
+      <ng-container *ngIf="!isArabic">{{appealSubmitButtonEn}}</ng-container>
+      <ng-container *ngIf="isArabic">بدء الاستئناف</ng-container>
+    </button>
+
+  </div>
+</div>

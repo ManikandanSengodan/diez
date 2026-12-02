@@ -1,0 +1,133 @@
+.progressTracker {
+    padding-top: 1.21vw;
+    padding-left: 2.73vw;
+    padding-right: .91vw;
+    max-height: 37.64vw;
+    overflow-y: auto;
+}
+
+.innerBox {
+    background-color: #fff !important;
+    color: #000;
+    padding: 0;
+    text-align: center;
+    border-radius: 0.18vw;
+}
+
+.mainBox {
+    padding-right: 1.82vw;
+}
+
+.mainInnerBox {
+    border-radius: 0.30vw;
+    /* color: #FFF; */
+    font-weight: normal;
+    font-size: .9vw;
+    letter-spacing: 0.05vw;
+    align-content: center;
+    background-color: #B6D4EB !important;
+    min-height: 3.25vw;
+}
+
+.labelName {
+    align-content: center;
+    display: grid;
+    padding-left: 1.21vw;
+}
+.mainInnerBox .labelName span{
+    font-family: 'Radikal Light';
+    letter-spacing: 0;
+}
+
+.numbers {
+    padding: 1.21vw 1.21vw 1.21vw 0.30vw;
+}
+
+.borderDiv {
+    border-left: 0.24vw solid #000C5A;
+    padding-left: 0.607vw;
+}
+
+.questionnaireName {
+    font-weight: normal;
+    font-size: .9vw;
+}
+
+.quesNo {
+    font-weight: normal;
+    font-size: .9vw;
+}
+
+.assessmentName {
+    font-weight: normal;
+    font-size: 1vw;
+    padding-left: 0vw;
+    /* color: #ad833b; */
+}
+
+.labelTxt {
+    font-size: .9vw;
+    font-family: 'Radikal Light';
+}
+
+.rightBtn {
+    float: right;
+    margin-right: 0.546vw;
+    padding: .79vw 2.43vw;
+    font-size: .9vw;
+    letter-spacing: 0.05vw;
+}
+
+.quesChartDiv {
+    /* display: flex; */
+    /* align-items: center; */
+    margin-top: 1.82vw;
+}
+
+.noQuesDiv {
+    font-weight: normal;
+    font-size: .9vw;
+    text-align: center;
+    width: 100%;
+}
+
+.arabicAlign {
+    display: flex;
+    flex-direction: row-reverse;
+}
+
+.backBtn.arabicAlign {
+    flex-direction: row;
+}
+
+.numbers.arabicNumberAlign {
+    padding: 1.21vw 0.30vw 1.21vw 1.21vw !important;
+}
+
+.labelName.arabicLabelAlign {
+    padding-right: 1.21vw;
+    padding-left: 0vw;
+    text-align: right;
+}
+
+.borderDiv.borderArabicAlign {
+    border-right: 0.24vw solid #000C5A;
+    padding-right: 0.607vw;
+    text-align: right;
+    border-left: none;
+}
+
+.rightAlign {
+    text-align: right;
+}
+
+
+.quesChartDiv.nochartDiv {
+    display: flex;
+    align-items: center;
+}
+.progressTracker .innerBox span{
+    font-family: 'Radikal Light';
+    letter-spacing: 0;
+    font-size: 12px;
+}

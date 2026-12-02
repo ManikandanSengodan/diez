@@ -1,0 +1,280 @@
+{
+    "version": "0.1",
+    "id": "generalAssessment",
+    "title": "ARB Control Questionnaire Details",
+    "zones": [
+        {
+            "id": "assessmentUnit",
+            "title": "Assessment Unit",
+            "showZoneTitle": true,
+            "fields": [
+                {
+                    "quesId": "ques1",
+                    "controlType": "dropdown",
+                    "label": "Select Country",
+                    "controls": [{
+                        "label": "Select Country",
+                        "type": "dropdown",
+                        "columnSize": "4",
+                        "columnSizeLg": "4",
+                        "columnSizeMd": "4",
+                        "columnSizeSm": "4",
+                        "columnSizeXs": "12",
+                        "options": [
+                            {"key": "1", "value": "Iran"},
+                            {"key": "2", "value": "Algeria"},
+                            {"key": "3", "value": "UAE"},
+                            {"key": "4", "value": "Saudi Arabia"}
+                        ]
+                    }]
+                },
+                {
+                    "quesId": "ques2",
+                    "controlType": "textbox",
+                    "label": "Enter Line Of Business",
+                    "controls": [{
+                        "label": "Enter Line Of Business",
+                        "type": "textbox",
+                        "columnSize": "4",
+                        "columnSizeLg": "4",
+                        "columnSizeMd": "4",
+                        "columnSizeSm": "4",
+                        "columnSizeXs": "12",
+                        "validation": {
+                            "pattern" : {
+                                "value": "[a-zA-Z]+$",
+                                "errorMsg": "Only character allowed"
+                            },
+                            "required" : {
+                                "value": true,
+                                "errorMsg": "This field is required"
+                            },
+                            "maxlength" : {
+                                "value": 30,
+                                "errorMsg": "Maximum 30 characters are allowed"
+                            }
+                        },
+                        "isDisabled": false 
+                    }]         
+                },
+                {
+                    "quesId": "ques3",
+                    "controlType": "textbox",
+                    "label": "Legal Entity",
+                    "controls": [{
+                        "label": "Legal Entity",
+                        "type": "textbox",
+                        "columnSize": "4",
+                        "columnSizeLg": "4",
+                        "columnSizeMd": "4",
+                        "columnSizeSm": "4",
+                        "columnSizeXs": "12",
+                        "validation": {
+                            "pattern" : {
+                                "value": "[a-zA-Z]+$",
+                                "errorMsg": "Only character allowed"
+                            },
+                            "required" : {
+                                "value": true,
+                                "errorMsg": "This field is required"
+                            },
+                            "maxlength" : {
+                                "value": 30,
+                                "errorMsg": "Maximum 30 characters are allowed"
+                            }
+                        },
+                        "isDisabled": false
+                    }]
+                }
+            ]
+        },
+        {
+            "id": "contactName",
+            "title": "Point of Contact Name",
+            "showZoneTitle": true,
+            "fields": [
+                {
+                    "quesId": "ques4",
+                    "controlType": "textbox",
+                    "label": "Enter Compliance Name",
+                    "controls": [{
+                        "label": "Enter Compliance Name",
+                        "type": "textbox",
+                        "columnSize": "4",
+                        "columnSizeLg": "4",
+                        "columnSizeMd": "4",
+                        "columnSizeSm": "4",
+                        "columnSizeXs": "12",
+                        "validation": {
+                            "pattern" : {
+                                "value": "[a-zA-Z]+$",
+                                "errorMsg": "Only character allowed"
+                            },
+                            "required" : {
+                                "value": true,
+                                "errorMsg": "This field is required"
+                            },
+                            "maxlength" : {
+                                "value": 30,
+                                "errorMsg": "Maximum 30 characters are allowed"
+                            }
+                        },
+                        "isDisabled": false          
+                    }]
+                },
+                {
+                    "quesId": "ques5",
+                    "controlType": "textbox",
+                    "label": "Business Name",
+                    "controls": [{
+                        "label": "Business Name",
+                        "type": "textbox",
+                        "columnSize": "4",
+                        "columnSizeLg": "4",
+                        "columnSizeMd": "4",
+                        "columnSizeSm": "4",
+                        "columnSizeXs": "12",
+                        "validation": {
+                            "pattern" : {
+                                "value": "[a-zA-Z]+$",
+                                "errorMsg": "Only character allowed"
+                            },
+                            "required" : {
+                                "value": true,
+                                "errorMsg": "This field is required"
+                            },
+                            "maxlength" : {
+                                "value": 30,
+                                "errorMsg": "Maximum 30 characters are allowed"
+                            }
+                        },
+                        "isDisabled": false          
+                    }]
+                },
+                {
+                    "quesId": "ques6",
+                    "controlType": "textbox",
+                    "label": "Other Description",
+                    "controls": [{
+                        "label": "Other Description",
+                        "type": "textbox",
+                        "columnSize": "4",
+                        "columnSizeLg": "4",
+                        "columnSizeMd": "4",
+                        "columnSizeSm": "4",
+                        "columnSizeXs": "12",
+                        "validation": {
+                            "pattern" : {
+                                "value": "[a-zA-Z]+$",
+                                "errorMsg": "Only character allowed"
+                            },
+                            "required" : {
+                                "value": true,
+                                "errorMsg": "This field is required"
+                            },
+                            "maxlength" : {
+                                "value": 30,
+                                "errorMsg": "Maximum 30 characters are allowed"
+                            }
+                        },
+                        "isDisabled": false
+                    }]
+                }
+            ]
+        },
+        {
+            "id": "contactEmail",
+            "title": "Point of Contact Email",
+            "showZoneTitle": true,
+            "fields": [
+                {
+                    "quesId": "ques7",
+                    "controlType": "textbox",
+                    "label": "Enter Compliance Email",
+                    "controls": [{
+                        "label": "Enter Compliance Email",
+                        "type": "textbox",
+                        "columnSize": "4",
+                        "columnSizeLg": "4",
+                        "columnSizeMd": "4",
+                        "columnSizeSm": "4",
+                        "columnSizeXs": "12",
+                        "validation": {
+                            "pattern" : {
+                                "value": "[a-zA-Z]+$",
+                                "errorMsg": "Only character allowed"
+                            },
+                            "required" : {
+                                "value": true,
+                                "errorMsg": "This field is required"
+                            },
+                            "maxlength" : {
+                                "value": 30,
+                                "errorMsg": "Maximum 30 characters are allowed"
+                            }
+                        },
+                        "isDisabled": false          
+                    }]
+                },
+                {
+                    "quesId": "ques8",
+                    "controlType": "textbox",
+                    "label": "Business Email",
+                    "controls": [{
+                        "label": "Business Email",
+                        "type": "textbox",
+                        "columnSize": "4",
+                        "columnSizeLg": "4",
+                        "columnSizeMd": "4",
+                        "columnSizeSm": "4",
+                        "columnSizeXs": "12",
+                        "validation": {
+                            "pattern" : {
+                                "value": "[a-zA-Z]+$",
+                                "errorMsg": "Only character allowed"
+                            },
+                            "required" : {
+                                "value": true,
+                                "errorMsg": "This field is required"
+                            },
+                            "maxlength" : {
+                                "value": 30,
+                                "errorMsg": "Maximum 30 characters are allowed"
+                            }
+                        },
+                        "isDisabled": false        
+                    }]  
+                },
+                {
+                    "quesId": "ques9",
+                    "controlType": "textbox",
+                    "label": "Other Email",
+                    "controls": [{
+                        "label": "Other Email",
+                        "type": "textbox",
+                        "columnSize": "4",
+                        "columnSizeLg": "4",
+                        "columnSizeMd": "4",
+                        "columnSizeSm": "4",
+                        "columnSizeXs": "12",
+                        "validation": {
+                            "pattern" : {
+                                "value": "[a-zA-Z]+$",
+                                "errorMsg": "Only character allowed"
+                            },
+                            "required" : {
+                                "value": true,
+                                "errorMsg": "This field is required"
+                            },
+                            "maxlength" : {
+                                "value": 30,
+                                "errorMsg": "Maximum 30 characters are allowed"
+                            }
+                        },
+                        "isDisabled": false
+                    }]
+                }
+            ]
+        }
+    ]
+}
