@@ -309,15 +309,75 @@ const REDIRECT_URI = "https://uat.amlrequirement.diez.ae";
 const TOKEN_URL = "https://stg-id.uaepass.ae/idshub/token";
 const USERINFO_URL = "https://stg-id.uaepass.ae/idshub/userinfo";
 
-ACTION_PLAN_ITEM_STATUSES = [
+// ACTION_PLAN_ITEM_STATUSES = [
+//     { value: 755020000, name: "Draft" },
+//     { value: 755020001, name: "In Progress" },
+//     { value: 755020002, name: "Under Review" },
+//     { value: 755020003, name: "Rejected" },
+//     { value: 755020004, name: "Closed" },
+//     { value: 755020005, name: "Overdue" },
+//     { value: 755020006, name: "Terminated" }
+// ];
+
+// Action ITEM status (mde_actionitem.mde_actionitemstatus) - CRM option set
+const ACTION_ITEM_STATUSES = [
     { value: 755020000, name: "Draft" },
     { value: 755020001, name: "In Progress" },
     { value: 755020002, name: "Under Review" },
-    { value: 755020003, name: "Rejected" },
-    { value: 755020004, name: "Closed" },
-    { value: 755020005, name: "Overdue" },
-    { value: 755020006, name: "Terminated" }
+    { value: 755020003, name: "Rejected" },              // CRM label: Return By Inspector
+    { value: 755020004, name: "Approved" },
+    { value: 755020005, name: "Return by Supervisor" },
+    { value: 755020006, name: "Terminated" },
+    { value: 755020007, name: "Pending" },
+    { value: 755020008, name: "Hold" },
+    { value: 755020009, name: "Warning 1" },
+    { value: 755020010, name: "Warning 2" },
+    { value: 755020011, name: "Warning 3" },
+    { value: 755020012, name: "Suspension" },
+    { value: 755020013, name: "strike off" }
 ];
+
+// Action PLAN status (mde_actionplan.mde_actionplanstatus) - CRM option set (different codes from the item status)
+const ACTION_PLAN_STATUSES = [
+    { value: 755020000, name: "Draft" },
+    { value: 755020001, name: "In Progress" },
+    { value: 755020002, name: "Under Review" },
+    { value: 755020003, name: "Rejected" },              // CRM label: Return by Inspector
+    { value: 755020004, name: "Approved" },
+    { value: 755020005, name: "Return by Supervisor" },
+    { value: 755020006, name: "Terminated" },
+    { value: 755020007, name: "Pending" },
+    { value: 755020008, name: "Hold" },
+    { value: 755020009, name: "Submitted for Internal Review" },
+    { value: 755020010, name: "Warning 1" },
+    { value: 755020011, name: "Warning 2" },
+    { value: 755020012, name: "Warning 3" },
+    { value: 755020013, name: "Suspension" },
+    { value: 755020014, name: "strike off" }
+];
+
+// Action items the client still has to work on (Pending page): In Progress, Pending, Warning 1-3, Suspension, strike off
+const PENDING_ACTION_ITEM_STATUS_CODES = [755020001, 755020007, 755020009, 755020010, 755020011, 755020012, 755020013];
+// Action item returned by the inspector (Resubmit page)
+const REJECTED_ACTION_ITEM_STATUS_CODE = 755020003;
+const REJECTED_ACTION_PLAN_STATUS_CODE = 755020003;
+
+// Plan ids (lower case) that have at least one action item in one of the given item statuses.
+// Returns null when the lookup fails, so callers can fall back to the plan status.
+async function getPlanIdsByActionItemStatus(assessmentUnit, statusCodes) {
+    try {
+        const statusFilter = statusCodes.map(code => `mde_actionitemstatus eq ${code}`).join(' or ');
+        const itemsUrl = `${baseUrl}v9.1/mde_actionitems?$select=_mde_actionplan_value&$filter=_mde_assessmententity_value eq ${assessmentUnit} and (${statusFilter})`;
+        const itemsRes = await httpntlmGetAsync({ ...configObj, url: itemsUrl, headers: headersOdata });
+        if (itemsRes?.statusCode !== 200) return null;
+        return new Set((JSON.parse(itemsRes.body)?.value || [])
+            .map(i => String(i?._mde_actionplan_value || '').toLowerCase())
+            .filter(Boolean));
+    } catch (e) {
+        console.error('getPlanIdsByActionItemStatus failed', e);
+        return null;
+    }
+}
 
 BYPASS_QUESTION_RESPONSE_TEXT = '//NOT PART OF SUBMITTED ASSESSMENT//';
 
@@ -3015,30 +3075,275 @@ app.post('/fetchQuestionnaireRatings', function (req, res, next) {
         }
     });
 });
-app.post('/fetchActionPlans', function (req, res, next) {
+// app.post('/fetchActionPlans', function (req, res, next) {
+//     let decryptedRqst = decrypt_value(req?.body?.rqstBody);
+//     let assessmentUnit = decryptedRqst?.assessmentUnitGuid;
+//     let isRejected = decryptedRqst?.isRejected ? true : false;
+//     let isInProgress = decryptedRqst?.isPending ? true : false;
+//     let isHistorical = decryptedRqst?.isHistorical ? true : false;
+//     let status;
+//     let errorData = {};
+//     ACTION_PLAN_ITEM_STATUSES = [
+//         { value: 755020000, name: "Draft" },
+//         { value: 755020001, name: "In Progress" },
+//         { value: 755020002, name: "Under Review" },
+//         { value: 755020003, name: "Rejected" },
+//         { value: 755020004, name: "Closed" },
+//         { value: 755020005, name: "Overdue" },
+//         { value: 755020006, name: "Terminated" },
+//         { value: 755020007, name: "Pending" },
+//         { value: 755020009, name: "Submitted" },
+//         { value: 755020010, name: "Warning 1" },
+//         { value: 755020011, name: "Warning 2" },
+//         { value: 755020012, name: "Warning 3" },
+//         { value: 755020013, name: "Suspension" },
+//         { value: 755020014, name: "strike off" },
+//     ];
+
+//     // let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}`;
+//     // let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=mde_Questionaire($select=mde_name),mde_AssessmentUnit($select=name)
+//     // `;
+//     const actionPlanExpand = `mde_Questionaire($select=mde_name),mde_AssessmentAccount($select=mde_name,mde_questionairestatus),mde_AssessmentUnit($select=name)`;
+//     let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq $        {assessmentUnit}&$expand=${actionPlanExpand}`;
+//     if (isHistorical || isInProgress || isRejected) {
+//         if (isInProgress) {
+//             status = ACTION_PLAN_ITEM_STATUSES.filter(item => (item.name == "Pending" || item.name == "In Progress" || item.name == "Warning 1" || item.name == "Warning 2" || item.name == "Warning 3" || item.name == "Suspension" || item.name == "strike off"))
+//                 .map(x => `'${x?.value}'`);
+//             url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and 
+//             Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='mde_actionplanstatus'&@p2=[${status}]&$expand=${actionPlanExpand}`
+//         }
+//         else if (isRejected) {
+//             status = ACTION_PLAN_ITEM_STATUSES.filter(item => item.name == "Rejected")[0]?.value;
+//             // url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and mde_actionplanstatus eq ${status}&$expand=mde_Questionaire($select=mde_name),mde_AssessmentUnit($select=name)`
+//             url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and mde_actionplanstatus eq ${status}&$expand=${actionPlanExpand}`
+//         }
+//         else if (isHistorical) {
+//             // status = ACTION_PLAN_ITEM_STATUSES.filter(item => item.name == "Pending")[0]?.value;
+//             // url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and mde_actionplanstatus ne ${status}`
+//             // url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=mde_Questionaire($select=mde_name),mde_AssessmentUnit($select=name)`;
+//             url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=${actionPlanExpand}`;
+//         }
+//     }
+//     let config = { ...configObj, url: url, headers: headersOdata };
+
+//     httpntlm.get(config, function success(error, response) {
+
+//         if (response?.statusCode == 200 || response?.statusCode == 204 || response?.statusCode == 201) {
+//             let resp = (JSON.parse(response?.body))?.value;
+//             let respData = {};
+//             let arr = [];
+//             if (resp && resp?.length > 0) {
+
+//                 resp?.forEach((ele) => {
+//                     let value = {
+//                         actionPlanId: ele?.mde_actionplanid,
+//                         actionId: ele?.mde_actionid,
+//                         actionPlanName: ele?.mde_name,
+//                         assessmentName: ele?.mde_Questionaire?.mde_name,
+//                         assessmentAccountId: ele?._mde_assessmentaccount_value,
+//                         assessmentAccountName: ele?.mde_AssessmentAccount?.mde_name,
+//                         assessmentStatus: ele?.mde_AssessmentAccount?.mde_questionairestatus,
+//                         assessmentUnitName: ele?.mde_AssessmentUnit?.name,
+//                         assessmentNameArabic: ele?.mde_Questionaire?.mde_name,
+//                         startDate: ele?.createdon,
+//                         endDate: ele?.mde_actionplantargetdate,
+//                         actionPlanNameArabic: ele?.mde_actionplannamearabic,
+//                         actionPlanDescription: ele?.mde_actionplandescription,
+//                         actionPlanDescriptionArabic: ele?.mde_actionplandescriptionarabic,
+//                         actionPlanStatus: ACTION_PLAN_ITEM_STATUSES.filter(item => item?.value == ele?.mde_actionplanstatus)[0]?.name
+//                     }
+//                     if (value) {
+//                         arr.push(value);
+//                     }
+//                 })
+//             }
+//             respData["actionPlans"] = arr;
+//             return res.status(200).send({
+//                 'body': {
+//                     data: encrypt_value(respData),
+//                     error: null
+//                 }
+//             });
+//         } else if (response?.statusCode == 400 || response?.statusCode == 401 || response?.statusCode == 403 || response?.statusCode == 500) {
+//             return res.status(500).send({
+//                 'body': {
+//                     data: null,
+//                     error: 'Server Error'
+//                 }
+//             });
+//         } else if (error) {
+//             return res.status(500).send({
+//                 'body': {
+//                     data: null,
+//                     // error: 'Server Error'
+//                     error: error
+//                 }
+//             });
+//             //return error;
+//         }
+//     });
+
+// });
+
+// app.post('/fetchActionPlans', async function (req, res, next) {
+//     let decryptedRqst = decrypt_value(req?.body?.rqstBody);
+//     let assessmentUnit = decryptedRqst?.assessmentUnitGuid;
+//     let isRejected = decryptedRqst?.isRejected ? true : false;
+//     let isInProgress = decryptedRqst?.isPending ? true : false;
+//     let isHistorical = decryptedRqst?.isHistorical ? true : false;
+//     let status;
+//     let pendingPlanIds = null; // null = lookup not done / failed -> do not filter
+//     let errorData = {};
+//     // ACTION_PLAN_ITEM_STATUSES = [
+//     //     { value: 755020000, name: "Draft" },
+//     //     { value: 755020001, name: "In Progress" },
+//     //     { value: 755020002, name: "Under Review" },
+//     //     { value: 755020003, name: "Rejected" },
+//     //     { value: 755020004, name: "Closed" },
+//     //     { value: 755020005, name: "Overdue" },
+//     //     { value: 755020006, name: "Terminated" },
+//     //     { value: 755020007, name: "Pending" },
+//     //     { value: 755020009, name: "Submitted" },
+//     //     { value: 755020010, name: "Warning 1" },
+//     //     { value: 755020011, name: "Warning 2" },
+//     //     { value: 755020012, name: "Warning 3" },
+//     //     { value: 755020013, name: "Suspension" },
+//     //     { value: 755020014, name: "strike off" },
+//     // ];
+
+//     // let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}`;
+//     // let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=mde_Questionaire($select=mde_name),mde_AssessmentUnit($select=name)
+//     // `;
+//     const actionPlanExpand = `mde_Questionaire($select=mde_name),mde_AssessmentAccount($select=mde_name,mde_questionairestatus),mde_AssessmentUnit($select=name)`;
+//     let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq $        {assessmentUnit}&$expand=${actionPlanExpand}`;
+//     if (isHistorical || isInProgress || isRejected) {
+//         if (isInProgress) {
+//             // A plan belongs in the Pending list only while it still has a pending item, i.e. an item that is
+//             // not Under Review, Rejected (goes to Resubmit), Closed, Terminated or Submitted.
+//             try {
+//                 const nonPendingItemStatuses = ACTION_PLAN_ITEM_STATUSES
+//                     .filter(item => ["Under Review", "Rejected", "Closed", "Terminated", "Submitted"].includes(item.name))
+//                     .map(item => `mde_actionitemstatus ne ${item.value}`)
+//                     .join(' and ');
+//                 const pendingItemsUrl = `${baseUrl}v9.1/mde_actionitems?$select=_mde_actionplan_value&$filter=_mde_assessmententity_value eq ${assessmentUnit} and ${nonPendingItemStatuses}`;
+//                 const pendingItemsRes = await httpntlmGetAsync({ ...configObj, url: pendingItemsUrl, headers: headersOdata });
+//                 if (pendingItemsRes?.statusCode === 200) {
+//                     pendingPlanIds = new Set((JSON.parse(pendingItemsRes.body)?.value || [])
+//                         .map(i => String(i?._mde_actionplan_value || '').toLowerCase())
+//                         .filter(Boolean));
+//                 }
+//             } catch (e) {
+//                 console.error('fetchActionPlans: pending action item lookup failed', e);
+//             }
+//             status = ACTION_PLAN_ITEM_STATUSES.filter(item => (item.name == "Pending" || item.name == "In Progress" || item.name == "Warning 1" || item.name == "Warning 2" || item.name == "Warning 3" || item.name == "Suspension" || item.name == "strike off"))
+//                 .map(x => `'${x?.value}'`);
+//             url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and 
+//             Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='mde_actionplanstatus'&@p2=[${status}]&$expand=${actionPlanExpand}`
+//         }
+//         else if (isRejected) {
+//             status = ACTION_PLAN_ITEM_STATUSES.filter(item => item.name == "Rejected")[0]?.value;
+//             // A plan is "returned" when the plan itself is Rejected OR any of its action items is Rejected
+//             // (CRM can leave the plan status as Pending / In Progress when only some items are returned).
+//             let planIdsWithRejectedItems = [];
+//             try {
+//                 const rejectedItemsUrl = `${baseUrl}v9.1/mde_actionitems?$select=_mde_actionplan_value&$filter=_mde_assessmententity_value eq ${assessmentUnit} and mde_actionitemstatus eq ${status}`;
+//                 const rejectedItemsRes = await httpntlmGetAsync({ ...configObj, url: rejectedItemsUrl, headers: headersOdata });
+//                 if (rejectedItemsRes?.statusCode === 200) {
+//                     const guidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+//                     planIdsWithRejectedItems = [...new Set(
+//                         (JSON.parse(rejectedItemsRes.body)?.value || [])
+//                             .map(i => i?._mde_actionplan_value)
+//                             .filter(id => id && guidRegex.test(id))
+//                     )];
+//                 }
+//             } catch (e) {
+//                 console.error('fetchActionPlans: rejected action item lookup failed', e);
+//             }
+//             const rejectedPlanFilter = planIdsWithRejectedItems.length > 0
+//                 ? `(mde_actionplanstatus eq ${status} or ${planIdsWithRejectedItems.map(id => `mde_actionplanid eq ${id}`).join(' or ')})`
+//                 : `mde_actionplanstatus eq ${status}`;
+//             url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and ${rejectedPlanFilter}&$expand=${actionPlanExpand}`
+//         }
+//         else if (isHistorical) {
+//             // status = ACTION_PLAN_ITEM_STATUSES.filter(item => item.name == "Pending")[0]?.value;
+//             // url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and mde_actionplanstatus ne ${status}`
+//             // url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=mde_Questionaire($select=mde_name),mde_AssessmentUnit($select=name)`;
+//             url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=${actionPlanExpand}`;
+//         }
+//     }
+//     let config = { ...configObj, url: url, headers: headersOdata };
+
+//     httpntlm.get(config, function success(error, response) {
+
+//         if (response?.statusCode == 200 || response?.statusCode == 204 || response?.statusCode == 201) {
+//             let resp = (JSON.parse(response?.body))?.value;
+//             if (isInProgress && pendingPlanIds && Array.isArray(resp)) {
+//                 resp = resp.filter(ele => pendingPlanIds.has(String(ele?.mde_actionplanid || '').toLowerCase()));
+//             }
+//             let respData = {};
+//             let arr = [];
+//             if (resp && resp?.length > 0) {
+
+//                 resp?.forEach((ele) => {
+//                     let value = {
+//                         actionPlanId: ele?.mde_actionplanid,
+//                         actionId: ele?.mde_actionid,
+//                         actionPlanName: ele?.mde_name,
+//                         assessmentName: ele?.mde_Questionaire?.mde_name,
+//                         assessmentAccountId: ele?._mde_assessmentaccount_value,
+//                         assessmentAccountName: ele?.mde_AssessmentAccount?.mde_name,
+//                         assessmentStatus: ele?.mde_AssessmentAccount?.mde_questionairestatus,
+//                         assessmentUnitName: ele?.mde_AssessmentUnit?.name,
+//                         assessmentNameArabic: ele?.mde_Questionaire?.mde_name,
+//                         startDate: ele?.createdon,
+//                         endDate: ele?.mde_actionplantargetdate,
+//                         actionPlanNameArabic: ele?.mde_actionplannamearabic,
+//                         actionPlanDescription: ele?.mde_actionplandescription,
+//                         actionPlanDescriptionArabic: ele?.mde_actionplandescriptionarabic,
+//                         actionPlanStatus: ACTION_PLAN_ITEM_STATUSES.filter(item => item?.value == ele?.mde_actionplanstatus)[0]?.name
+//                     }
+//                     if (value) {
+//                         arr.push(value);
+//                     }
+//                 })
+//             }
+//             respData["actionPlans"] = arr;
+//             return res.status(200).send({
+//                 'body': {
+//                     data: encrypt_value(respData),
+//                     error: null
+//                 }
+//             });
+//         } else if (response?.statusCode == 400 || response?.statusCode == 401 || response?.statusCode == 403 || response?.statusCode == 500) {
+//             return res.status(500).send({
+//                 'body': {
+//                     data: null,
+//                     error: 'Server Error'
+//                 }
+//             });
+//         } else if (error) {
+//             return res.status(500).send({
+//                 'body': {
+//                     data: null,
+//                     // error: 'Server Error'
+//                     error: error
+//                 }
+//             });
+//             //return error;
+//         }
+//     });
+
+// });
+
+app.post('/fetchActionPlans', async function (req, res, next) {
     let decryptedRqst = decrypt_value(req?.body?.rqstBody);
     let assessmentUnit = decryptedRqst?.assessmentUnitGuid;
     let isRejected = decryptedRqst?.isRejected ? true : false;
     let isInProgress = decryptedRqst?.isPending ? true : false;
     let isHistorical = decryptedRqst?.isHistorical ? true : false;
     let status;
+    let pendingPlanIds = null; // null = lookup not done / failed -> do not filter
     let errorData = {};
-    ACTION_PLAN_ITEM_STATUSES = [
-        { value: 755020000, name: "Draft" },
-        { value: 755020001, name: "In Progress" },
-        { value: 755020002, name: "Under Review" },
-        { value: 755020003, name: "Rejected" },
-        { value: 755020004, name: "Closed" },
-        { value: 755020005, name: "Overdue" },
-        { value: 755020006, name: "Terminated" },
-        { value: 755020007, name: "Pending" },
-        { value: 755020009, name: "Submitted" },
-        { value: 755020010, name: "Warning 1" },
-        { value: 755020011, name: "Warning 2" },
-        { value: 755020012, name: "Warning 3" },
-        { value: 755020013, name: "Suspension" },
-        { value: 755020014, name: "strike off" },
-    ];
 
     // let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}`;
     // let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=mde_Questionaire($select=mde_name),mde_AssessmentUnit($select=name)
@@ -3047,15 +3352,29 @@ app.post('/fetchActionPlans', function (req, res, next) {
     let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq $        {assessmentUnit}&$expand=${actionPlanExpand}`;
     if (isHistorical || isInProgress || isRejected) {
         if (isInProgress) {
-            status = ACTION_PLAN_ITEM_STATUSES.filter(item => (item.name == "Pending" || item.name == "In Progress" || item.name == "Warning 1" || item.name == "Warning 2" || item.name == "Warning 3" || item.name == "Suspension" || item.name == "strike off"))
-                .map(x => `'${x?.value}'`);
-            url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and 
-            Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='mde_actionplanstatus'&@p2=[${status}]&$expand=${actionPlanExpand}`
+            // Pending list = plans that still have at least one pending action item (by ITEM status),
+            // whatever the plan's own status is. A plan can be in Pending and Resubmit at the same time.
+            const pendingIds = await getPlanIdsByActionItemStatus(assessmentUnit, PENDING_ACTION_ITEM_STATUS_CODES);
+            if (pendingIds) {
+                pendingPlanIds = pendingIds;
+                url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=${actionPlanExpand}`;
+            } else {
+                // lookup failed: fall back to the plan status
+                status = ACTION_PLAN_STATUSES.filter(item => ["Pending", "In Progress", "Warning 1", "Warning 2", "Warning 3", "Suspension", "strike off"].includes(item.name))
+                    .map(x => `'${x?.value}'`);
+                url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and 
+            Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='mde_actionplanstatus'&@p2=[${status}]&$expand=${actionPlanExpand}`;
+            }
         }
         else if (isRejected) {
-            status = ACTION_PLAN_ITEM_STATUSES.filter(item => item.name == "Rejected")[0]?.value;
-            // url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and mde_actionplanstatus eq ${status}&$expand=mde_Questionaire($select=mde_name),mde_AssessmentUnit($select=name)`
-            url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and mde_actionplanstatus eq ${status}&$expand=${actionPlanExpand}`
+            // Resubmit list = plans with at least one returned (Return By Inspector) action item, or a plan that is itself returned.
+            const rejectedIds = await getPlanIdsByActionItemStatus(assessmentUnit, [REJECTED_ACTION_ITEM_STATUS_CODE]);
+            const guidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+            const planIdsWithRejectedItems = rejectedIds ? [...rejectedIds].filter(id => guidRegex.test(id)) : [];
+            const rejectedPlanFilter = planIdsWithRejectedItems.length > 0
+                ? `(mde_actionplanstatus eq ${REJECTED_ACTION_PLAN_STATUS_CODE} or ${planIdsWithRejectedItems.map(id => `mde_actionplanid eq ${id}`).join(' or ')})`
+                : `mde_actionplanstatus eq ${REJECTED_ACTION_PLAN_STATUS_CODE}`;
+            url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit} and ${rejectedPlanFilter}&$expand=${actionPlanExpand}`;
         }
         else if (isHistorical) {
             // status = ACTION_PLAN_ITEM_STATUSES.filter(item => item.name == "Pending")[0]?.value;
@@ -3070,6 +3389,9 @@ app.post('/fetchActionPlans', function (req, res, next) {
 
         if (response?.statusCode == 200 || response?.statusCode == 204 || response?.statusCode == 201) {
             let resp = (JSON.parse(response?.body))?.value;
+            if (isInProgress && pendingPlanIds && Array.isArray(resp)) {
+                resp = resp.filter(ele => pendingPlanIds.has(String(ele?.mde_actionplanid || '').toLowerCase()));
+            }
             let respData = {};
             let arr = [];
             if (resp && resp?.length > 0) {
@@ -3090,7 +3412,7 @@ app.post('/fetchActionPlans', function (req, res, next) {
                         actionPlanNameArabic: ele?.mde_actionplannamearabic,
                         actionPlanDescription: ele?.mde_actionplandescription,
                         actionPlanDescriptionArabic: ele?.mde_actionplandescriptionarabic,
-                        actionPlanStatus: ACTION_PLAN_ITEM_STATUSES.filter(item => item?.value == ele?.mde_actionplanstatus)[0]?.name
+                        actionPlanStatus: ACTION_PLAN_STATUSES.filter(item => item?.value == ele?.mde_actionplanstatus)[0]?.name
                     }
                     if (value) {
                         arr.push(value);
@@ -3124,6 +3446,7 @@ app.post('/fetchActionPlans', function (req, res, next) {
     });
 
 });
+
 app.post('/fetchActionItems', function (req, res, next) {
     let decryptedRqst = decrypt_value(req?.body?.rqstBody);
     let actionPlan = decryptedRqst?.actionPlanGuid;
@@ -3183,7 +3506,8 @@ app.post('/fetchActionItems', function (req, res, next) {
                         criticality: ACTION_ITEM_CRITICALITY.filter(item => item?.value == ele?.mde_criticality)[0]?.name,
                         // criticalityArabic: ele?.mde_criticalityarabic,
                         criticalityArabic: ACTION_ITEM_CRITICALITY.filter(item => item?.value == ele?.mde_criticality)[0]?.nameArabic,
-                        actionItemStatus: ACTION_PLAN_ITEM_STATUSES.filter(item => item?.value == ele?.mde_actionitemstatus)[0]?.name,
+                        actionItemStatus: ACTION_ITEM_STATUSES.filter(item => item?.value == ele?.mde_actionitemstatus)[0]?.name,
+                        actionItemStatusCode: ele?.mde_actionitemstatus,
                         clausenumberonactionitem: ele?.mde_clausenumberonactionitem
                     }
                     if (value) {
@@ -3254,7 +3578,7 @@ app.post('/saveActionItem', async function (req, res, next) {
         mde_executorcomments: decryptedRqst.comments,
         mde_actionitemcommenthistory: decryptedRqst.commentHistory,
         mde_actualcompletiondate: decryptedRqst.actualCompletionDate,
-        mde_actionitemstatus: ACTION_PLAN_ITEM_STATUSES.filter(item => item.name == "Under Review")[0]?.value
+        mde_actionitemstatus: ACTION_ITEM_STATUSES.filter(item => item.name == "Under Review")[0]?.value
     };
 
 
@@ -6905,7 +7229,9 @@ app.post('/fetchUploadedFiles', async function (req, res, next) {
             }
         }
 
-        let url = baseUrl + `v9.1/annotations?$select=filename,_objectid_value&$filter=Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='objectid'&@p2=[${quotedGuidsForFilter.join(',')}]`;
+        //let url = baseUrl + `v9.1/annotations?$select=filename,_objectid_value&$filter=Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='objectid'&@p2=[${quotedGuidsForFilter.join(',')}]`;
+        let url = baseUrl + `v9.1/annotations?$select=filename,annotationid,_objectid_value&$filter=Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='objectid'&@p2=[${quotedGuidsForFilter.join(',')}]`;
+
         let config = { ...configObj, url: url, headers: headersFileUpload };
 
         // console.log('Fetching annotations with URL:', url);
@@ -6918,6 +7244,7 @@ app.post('/fetchUploadedFiles', async function (req, res, next) {
 
             let respData = resp?.map(item => ({
                 filename: item.filename,
+                annotationid: item.annotationid,
                 responseguid: item._objectid_value,
             }));
 

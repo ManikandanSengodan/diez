@@ -15,7 +15,7 @@ import { LoginService } from '../core/services/login.service';
 export class UaeIdMismatchComponent {
   isArabic: boolean = false;
   // TODO: replace with the support email and the "update email" procedure link provided by the client
-  supportEmail: string = 'aaaa@ifza.com';
+  supportEmail: string = 'diez_inspection@diez.ae';
   updateEmailLink: string = '#';
 
   // same menu as the landing page (Execution tab)

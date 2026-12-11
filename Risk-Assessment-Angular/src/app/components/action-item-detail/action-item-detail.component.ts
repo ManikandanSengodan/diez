@@ -123,7 +123,7 @@ navigateToLinkedAssessment(event: Event): void {
   //           item.comments = "";
   //           item.disableSubmit = false;
   //           // item.fileName = "test.pdf";
-  //           item.isSubmitted = item?.actionItemStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.UNDER_REVIEW.name;
+  //           item.isSubmitted = Number(item?.actionItemStatusCode) === GlobalConstants.ACTION_ITEM_STATUS_CODES.UNDER_REVIEW;
   //           item.showError = false;
   //         }
   //         return item;
@@ -166,7 +166,7 @@ navigateToLinkedAssessment(event: Event): void {
 
         if (this.isRejected) {
           this.actionItemsList = this.actionItemsList.filter((item: any) =>
-            item.actionItemStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.REJECTED.name
+            Number(item?.actionItemStatusCode) === GlobalConstants.ACTION_ITEM_STATUS_CODES.RETURNED_BY_INSPECTOR
           );
         }
 
@@ -174,17 +174,21 @@ navigateToLinkedAssessment(event: Event): void {
           if (item) {
             item.comments = "";
             item.disableSubmit = false;
-            item.isSubmitted = item?.actionItemStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.UNDER_REVIEW.name;
+            item.isSubmitted = Number(item?.actionItemStatusCode) === GlobalConstants.ACTION_ITEM_STATUS_CODES.UNDER_REVIEW;
             item.showError = false;
           }
           return item;
         });
 
-        // Pending page: only items not yet submitted. Historical page: only submitted (Under Review) items.
+        // Pending page: items the client still has to work on. Historical page: items already handled.
+        // Returned (Rejected) items only show on the Resubmit Action Plans page.
+        // Status codes: see GlobalConstants (they match the CRM action item status option set).
         if (this.isPending) {
-          this.actionItemsList = this.actionItemsList?.filter((item: any) => !item?.isSubmitted);
+          this.actionItemsList = this.actionItemsList?.filter((item: any) =>
+            GlobalConstants.PENDING_ACTION_ITEM_STATUS_CODES.includes(Number(item?.actionItemStatusCode)));
         } else if (this.isHistorical) {
-          this.actionItemsList = this.actionItemsList?.filter((item: any) => item?.isSubmitted);
+          this.actionItemsList = this.actionItemsList?.filter((item: any) =>
+            GlobalConstants.HISTORICAL_ACTION_ITEM_STATUS_CODES.includes(Number(item?.actionItemStatusCode)));
         }
 
         const filesRqstBody = {
@@ -203,6 +207,7 @@ navigateToLinkedAssessment(event: Event): void {
                 const files = resp.filter((item: any) => item.responseguid == actionItem.actionItemId) || [];
                 actionItem.attachedFiles = files.map((f: any) => ({
                   name: f.filename,
+                  annotationId: f.annotationid,
                   isExisting: true,
                 }));
               }
@@ -548,7 +553,7 @@ navigateToLinkedAssessment(event: Event): void {
 
     return from(this.commonService.fileToBase64(attachmentRqstBody.documentBody)).pipe(
       switchMap((data: any) => {
-       // CRM needs only the base64 content, without the "data:<type>;base64," prefix
+        // CRM needs only the base64 content, without the "data:<type>;base64," prefix
         attachmentRqstBody.documentBody = data?.split(',')[1];
         return this.assessmentService.uploadFileToServer(attachmentRqstBody);
       })
@@ -668,10 +673,80 @@ navigateToLinkedAssessment(event: Event): void {
     const filesArray = Array.from(input.files);
 
     // Example: Append files to item.attachedFiles (can adapt to replace if needed)
-    item.attachedFiles = item.attachedFiles.concat(filesArray);
+    item.attachedFiles = (item.attachedFiles || []).concat(filesArray);
 
     // Clear the input so the same file can be re-selected if required
     input.value = '';
+  }
+
+  // Remove a file the user selected but has not submitted yet. Files already stored in CRM are never removed here.
+  removeNewFile(item: any, fileIndex: number) {
+    if (!this.isAssessmentActionable || item?.isSubmitted) return;
+    const file = item?.attachedFiles?.[fileIndex];
+    if (!file || file.isExisting) return;
+    item.attachedFiles.splice(fileIndex, 1);
+    item.fileName = item.attachedFiles.length
+      ? item.attachedFiles.map((f: any) => f.name).join(', ')
+      : null;
+  }
+
+  // Download one file already stored in CRM for this action item
+  downloadAttachment(item: any, file: any) {
+    if (!this.isRejected || !file?.isExisting || !file?.annotationId || !item?.actionItemId) return;
+    const rqstBody = {
+      responseguid: item.actionItemId,
+      type: 'actionitem',
+      isDownload: true,
+      isMultipleFiles: true,
+      annotationId: file.annotationId
+    };
+    this.assessmentService.fetchUploadedFile(rqstBody).subscribe({
+      next: (res: any) => {
+        const decrypted = res?.data ? this.commonService.decryptUsingAES256(res.data) : null;
+        const found = Array.isArray(decrypted) ? decrypted[0] : decrypted;
+        if (!found?.documentbody) {
+          this.openDownloadErrorPopup();
+          return;
+        }
+        this.saveBase64AsFile(found.documentbody, found.mimetype, found.filename || file.name);
+      },
+      error: () => this.openDownloadErrorPopup()
+    });
+  }
+
+  private saveBase64AsFile(base64: string, mimeType: string | null | undefined, fileName: string) {
+    try {
+      const clean = base64.replace(/^data:[^;,]*;base64,/i, '');
+      const bytes = Uint8Array.from(atob(clean), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: mimeType || this.mimeFromName(fileName) });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch {
+      this.openDownloadErrorPopup();
+    }
+  }
+
+  private mimeFromName(fileName: string): string {
+    const ext = (fileName?.split('.').pop() || '').toLowerCase();
+    const map: any = {
+      pdf: 'application/pdf', txt: 'text/plain', doc: 'application/msword',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png'
+    };
+    return map[ext] || 'application/octet-stream';
+  }
+
+  private openDownloadErrorPopup() {
+    const message = this.isArabic ? 'تعذّر تنزيل الملف' : 'Unable to download the file';
+    this.modalRef = this.modalService.show(NotificationComponent, {
+      initialState: { message, redirectTo: '', cancelButton: false }
+    });
   }
 
   // Delete a file from the attachedFiles list for an item
