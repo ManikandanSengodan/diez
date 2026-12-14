@@ -508,9 +508,21 @@ navigateToLinkedAssessment(event: Event): void {
             // You could clear attached files here or keep for history if needed
             this.actionPlanService.setActionPlanCountChange(true);
             this.populateActionItemsData();
+            this.openSubmitSuccessPopup();
           }
         });
     }
+  }
+
+  // Success popup shown after an action item is submitted (pending and rejected/resubmit pages share this component)
+  private openSubmitSuccessPopup() {
+    const message = this.isArabic
+      ? 'تم تقديم عنصر العمل بنجاح'
+      : 'Action item has been submitted successfully.';
+    this.modalRef = this.modalService.show(NotificationComponent, {
+      ignoreBackdropClick: true,
+      initialState: { message, messageOne: '', redirectTo: '', cancelButton: false }
+    });
   }
 
   private _buildConversationHistory(actionItem: any): string {
