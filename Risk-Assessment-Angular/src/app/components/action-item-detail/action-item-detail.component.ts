@@ -566,7 +566,8 @@ navigateToLinkedAssessment(event: Event): void {
     if (cached) return cached;
 
     const entries: { author: string; date: string; text: string }[] = [];
-    const startOfEntry = /^(.*?) - (\d{1,2}\.\d{1,2}\.\d{4}) : ?(.*)$/;
+    // Also matches lines added from CRM such as "Inspector- 15.12.2026: reject" (spacing around "-" and ":" varies)
+    const startOfEntry = /^(.*?)\s*-\s*(\d{1,2}[./]\d{1,2}[./]\d{4})\s*:\s*(.*)$/;
     history.split(/\r?\n/).forEach(line => {
       const match = startOfEntry.exec(line);
       if (match) {
