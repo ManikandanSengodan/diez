@@ -208,6 +208,11 @@
                             <!-- File attachment section -->
                             <div [attr.id]="'attachmentsection_' + item.actionItemId">
 
+                                <span class="action-item-field-label attachments-label">
+                                    <ng-container *ngIf="!isArabic">Attachments</ng-container>
+                                    <ng-container *ngIf="isArabic">المرفقات</ng-container>
+                                </span>
+
                                 <!-- File upload input - always visible unless submitted -->
                                 <input notesupload [attr.id]="'notesupload_' + item.actionItemId" type="file" multiple
                                     [disabled]="item?.isSubmitted || !isAssessmentActionable" (change)="onFileSelected($event, item)" />
