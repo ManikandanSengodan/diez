@@ -79,7 +79,10 @@
 
 .action-item-interaction {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5vw;
+    width: 100%;
 }
 
 .action-item-submit {
@@ -90,13 +93,6 @@
     position:unset;
 }
 
-.action-plan-page input[type="file"] {
-    border-top: .8vw solid #A5DCE5;
-    border-bottom: .8vw solid #A5DCE5;
-    border-right: 1.5vw solid #A5DCE5;
-    border-left: 1.5vw solid #A5DCE5;
-    border-radius: 0.607vw;
-}
 
 .action-item-download {
     padding: 1vw;
@@ -119,55 +115,8 @@
     cursor: pointer;
 }
 
-input[type="file"] {
-    outline: 0.1vw dashed #ddd;
-    border: 0.7vw solid #F5F4F4;
-    /* border: 1.4vw solid #DEE2E6; */
-    box-sizing: border-box;
-    /* display: inline-block; */
-    margin: 0;
-    position: relative;
-    overflow: hidden;
-    width: 10vw;
-    font-size: 0.79vw;
-    font-weight: normal;
-    -webkit-appearance: none;
-    -webkit-box-sizing: border-box;
-    /* z-index: 2; */
-    border-radius: 0.607vw;
-    padding: 0.54vw 0.557vw;
-    margin-left: 0vw !important;
-}
 
-input[type="file"]:before {
-    background-color: #fff;
-    content: '';
-    display: block;
-    height: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    /* z-index: 11; */
-    background-image: url('../../../assets/images/document.svg');
-    background-repeat: no-repeat;
-    background-size: 12px;
-    background-position: right;
-    background-position-x: 68px;
-}
 
-input[type="file"]::-webkit-file-upload-button {
-    background: #fff;
-    color: #525252;
-    font: inherit;
-    padding: 0;
-    position: relative;
-    border: none;
-    text-align: left;
-    position: relative;
-    z-index: 100;
-    -webkit-appearance: none;
-}
 
 .index-circle {
     display: inline-flex;
@@ -276,4 +225,103 @@ input[type="file"]::-webkit-file-upload-button {
 
 .comment-history > summary::-webkit-details-marker {
     display: none;
+}
+
+/* Comment box + attachments, stacked and aligned */
+.action-item-field-label {
+    display: block;
+    margin: 0;
+    font-family: 'Radikal Medium', sans-serif;
+    font-size: 0.9vw;
+}
+
+.optional-tag {
+    font-family: 'Radikal Light', sans-serif;
+    color: #6b6b6b;
+}
+
+.action-item-comment-box {
+    width: 100%;
+    min-height: 5vw;
+    resize: vertical;
+}
+
+.action-item-attachments {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4vw;
+}
+
+.attachment-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8vw;
+}
+
+.file-input-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.file-pick-btn {
+    display: inline-block;
+    margin: 0;
+    padding: 0.45vw 1.2vw;
+    border: 0.08vw solid #000C5A;
+    border-radius: 0.4vw;
+    background-color: #fff;
+    color: #000C5A;
+    font-family: 'Radikal Medium', sans-serif;
+    font-size: 0.85vw;
+    cursor: pointer;
+}
+
+.file-pick-btn:hover {
+    background-color: #000C5A;
+    color: #fff;
+}
+
+.file-input-hidden:focus-visible + .file-pick-btn,
+.file-pick-btn:focus-within {
+    outline: 0.1vw solid #5AC4B8;
+}
+
+.file-pick-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.attachment-hint {
+    font-family: 'Radikal Light', sans-serif;
+    font-size: 0.85vw;
+    color: #6b6b6b;
+}
+
+.attachment-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5vw;
+    margin: 0;
+    padding: 0;
+}
+
+.attachment-chip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 0.25vw 0.7vw;
+    background-color: #fff;
+    border: 0.05vw solid #d9e4ee;
+    border-radius: 1vw;
+    font-family: 'Radikal Light', sans-serif;
+    font-size: 0.85vw;
+}
+
+.attachment-name {
+    overflow-wrap: anywhere;
 }
