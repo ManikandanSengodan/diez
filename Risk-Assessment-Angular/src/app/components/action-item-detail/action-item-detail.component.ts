@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { catchError, EMPTY, finalize, forkJoin, from, NEVER, of, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, forkJoin, from, NEVER, of, switchMap, take, tap } from 'rxjs';
 import { ActionPlanService } from 'src/app/core/services/action-plan.service';
 import { AssessmentService } from 'src/app/core/services/assessment.service';
 import { CommonService } from 'src/app/core/services/common.service';
@@ -504,8 +504,8 @@ navigateToLinkedAssessment(event: Event): void {
             actionItem.commentHistory = conversationHistory;
             // You could clear attached files here or keep for history if needed
             this.actionPlanService.setActionPlanCountChange(true);
-            this.populateActionItemsData();
-            this.openSubmitSuccessPopup(isFileUploaded);
+            // Refresh the list once the user clicks OK on the success popup
+            this.openSubmitSuccessPopup(isFileUploaded, () => this.populateActionItemsData());
           } else {
             this.openSubmitErrorPopup();
           }
@@ -526,7 +526,7 @@ navigateToLinkedAssessment(event: Event): void {
   }
 
   // Success popup shown after an action item is submitted (pending and rejected/resubmit pages share this component)
-  private openSubmitSuccessPopup(filesUploaded: boolean = true) {
+  private openSubmitSuccessPopup(filesUploaded: boolean = true, onClosed?: () => void) {
     let message: string;
     if (filesUploaded) {
       message = this.isArabic ? 'تم تقديم عنصر العمل بنجاح' : 'Action item has been submitted successfully.';
@@ -535,7 +535,7 @@ navigateToLinkedAssessment(event: Event): void {
         ? 'تم تقديم عنصر العمل، ولكن تعذر رفع بعض الملفات.'
         : 'Action item has been submitted, but some files could not be uploaded.';
     }
-    this.showNotification(message);
+    this.showNotification(message, onClosed);
   }
 
   private openSubmitErrorPopup() {
@@ -544,18 +544,23 @@ navigateToLinkedAssessment(event: Event): void {
       : 'Unable to submit the action item. Please try again.');
   }
 
-  private showNotification(message: string) {
+  private showNotification(message: string, onClosed?: () => void) {
     this.modalRef = this.modalService.show(NotificationComponent, {
       ignoreBackdropClick: true,
       initialState: { message, messageOne: '', redirectTo: '', cancelButton: false }
     });
+    if (onClosed) {
+      this.modalRef.onHidden?.pipe(take(1)).subscribe(() => onClosed());
+    }
   }
 
   // commentHistory is one string: "<name> - <d.m.yyyy> : <comment>" entries joined by new lines.
   // Split it into entries (a line without that prefix is a continuation of the previous comment) so each shows as its own chat message.
   private commentEntriesCache = new Map<string, { author: string; date: string; text: string }[]>();
 
-  getCommentEntries(history: string | null | undefined): { author: string; date: string; text: string }[] {
+  getCommentEntries(historyValue: string | string[] | null | undefined): { author: string; date: string; text: string }[] {
+    // populatepdfMasterData() turns commentHistory into an array of lines after loading, so accept both forms
+    const history = Array.isArray(historyValue) ? historyValue.join('\n') : historyValue;
     if (!history || typeof history !== 'string') return [];
     const cached = this.commentEntriesCache.get(history);
     if (cached) return cached;
@@ -582,8 +587,12 @@ navigateToLinkedAssessment(event: Event): void {
     const dateString = `${currentDate.getDate()}.${currentDate.getMonth() + 1}.${currentDate.getFullYear()}`;
     const userComment = `${this.userDetails?.firstname} ${this.userDetails?.lastname} - ${dateString} : ${actionItem.comments}`;
 
-    if (actionItem?.commentHistory) {
-      return actionItem.commentHistory + "\n" + userComment;
+    // commentHistory is an array of lines once the list has loaded (see populatepdfMasterData); a plain "+" would join it with commas
+    const existing = Array.isArray(actionItem?.commentHistory)
+      ? actionItem.commentHistory.join('\n')
+      : actionItem?.commentHistory;
+    if (existing) {
+      return existing + "\n" + userComment;
     }
     return userComment;
   }
