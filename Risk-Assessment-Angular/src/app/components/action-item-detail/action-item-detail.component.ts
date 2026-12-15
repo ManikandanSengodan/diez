@@ -740,19 +740,60 @@ navigateToLinkedAssessment(event: Event): void {
 
 
   // When files are selected or replaced
+  // Same rules as the assessment upload: .pdf / .jpeg only, up to 10 new files, 20 MB per file and 20 MB combined
+  private readonly ALLOWED_FILE_EXTENSIONS = ['pdf', 'jpeg'];
+  private readonly MAX_NEW_FILES = 10;
+  private readonly MAX_FILE_SIZE = 20 * 1024 * 1024;
+
   onFileSelected(event: Event, item: any) {
     const input = event.target as HTMLInputElement;
     if (!input.files) return;
 
-    // Convert FileList to array and append or replace as needed
-    // Here, we append new files:
     const filesArray = Array.from(input.files);
-
-    // Example: Append files to item.attachedFiles (can adapt to replace if needed)
-    item.attachedFiles = (item.attachedFiles || []).concat(filesArray);
-
     // Clear the input so the same file can be re-selected if required
     input.value = '';
+    if (!filesArray.length) return;
+
+    item.fileError = null;
+    item.fileErrorNames = '';
+
+    // 1. Type and per-file size: valid files are added, rejected ones are named in the message
+    const validFiles: File[] = [];
+    const wrongType: string[] = [];
+    const tooLarge: string[] = [];
+    filesArray.forEach(file => {
+      const ext = file.name.split('.').pop()?.toLowerCase() || '';
+      if (!this.ALLOWED_FILE_EXTENSIONS.includes(ext)) wrongType.push(file.name);
+      else if (file.size > this.MAX_FILE_SIZE) tooLarge.push(file.name);
+      else validFiles.push(file);
+    });
+
+    // 2. Count and combined size of the new files (existing CRM files are not counted); over the limit rejects this selection
+    const currentNewFiles: File[] = (item.attachedFiles || []).filter((f: any) => !f.isExisting);
+    let limitError: 'count' | 'total' | null = null;
+    if (currentNewFiles.length + validFiles.length > this.MAX_NEW_FILES) {
+      limitError = 'count';
+    } else {
+      const totalSize = [...currentNewFiles, ...validFiles].reduce((sum, f) => sum + f.size, 0);
+      if (totalSize > this.MAX_FILE_SIZE) limitError = 'total';
+    }
+
+    if (limitError) {
+      item.fileError = limitError;
+      return;
+    }
+
+    if (validFiles.length) {
+      item.attachedFiles = (item.attachedFiles || []).concat(validFiles);
+    }
+
+    if (wrongType.length) {
+      item.fileError = 'type';
+      item.fileErrorNames = wrongType.join(', ');
+    } else if (tooLarge.length) {
+      item.fileError = 'size';
+      item.fileErrorNames = tooLarge.join(', ');
+    }
   }
 
   // Remove a file the user selected but has not submitted yet. Files already stored in CRM are never removed here.
@@ -761,6 +802,7 @@ navigateToLinkedAssessment(event: Event): void {
     const file = item?.attachedFiles?.[fileIndex];
     if (!file || file.isExisting) return;
     item.attachedFiles.splice(fileIndex, 1);
+    item.fileError = null;
     item.fileName = item.attachedFiles.length
       ? item.attachedFiles.map((f: any) => f.name).join(', ')
       : null;

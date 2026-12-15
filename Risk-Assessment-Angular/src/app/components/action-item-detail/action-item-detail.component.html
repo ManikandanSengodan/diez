@@ -215,7 +215,28 @@
 
                                 <!-- File upload input - always visible unless submitted -->
                                 <input notesupload [attr.id]="'notesupload_' + item.actionItemId" type="file" multiple
+                                    accept=".pdf,.jpeg"
                                     [disabled]="item?.isSubmitted || !isAssessmentActionable" (change)="onFileSelected($event, item)" />
+
+                                <!-- Upload rules, and the error shown when a selected file is not allowed -->
+                                <div class="file-hint" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+                                    <ng-container *ngIf="!isArabic">* You can upload up to 10 files in .PDF or .JPEG format, with a combined maximum size of 20 MB.</ng-container>
+                                    <ng-container *ngIf="isArabic">* يمكنك تحميل ما يصل إلى 10 ملفات بصيغة PDF. أو JPEG. على ألا يتجاوز الحجم الإجمالي لجميع الملفات 20 ميجابايت.</ng-container>
+                                </div>
+                                <div *ngIf="item?.fileError" class="file-error" [attr.dir]="isArabic ? 'rtl' : 'ltr'" role="alert">
+                                    <ng-container *ngIf="!isArabic">
+                                        <ng-container *ngIf="item.fileError === 'type'">Not allowed to upload: {{item.fileErrorNames}}. Only PDF and JPEG files are allowed.</ng-container>
+                                        <ng-container *ngIf="item.fileError === 'size'">File size exceeded 20 MB: {{item.fileErrorNames}}.</ng-container>
+                                        <ng-container *ngIf="item.fileError === 'count'">You can only attach up to 10 files.</ng-container>
+                                        <ng-container *ngIf="item.fileError === 'total'">Total size of the selected files exceeds the 20 MB limit. Please select fewer or smaller files.</ng-container>
+                                    </ng-container>
+                                    <ng-container *ngIf="isArabic">
+                                        <ng-container *ngIf="item.fileError === 'type'">غير مسموح بتحميل الملف: {{item.fileErrorNames}}. يُسمح بملفات PDF و JPEG فقط.</ng-container>
+                                        <ng-container *ngIf="item.fileError === 'size'">حجم الملف يتجاوز 20 ميجابايت: {{item.fileErrorNames}}.</ng-container>
+                                        <ng-container *ngIf="item.fileError === 'count'">يمكنك إرفاق ما يصل إلى 10 ملفات فقط.</ng-container>
+                                        <ng-container *ngIf="item.fileError === 'total'">يجب ألا يتجاوز الحجم الإجمالي للملفات المحددة 20 ميجابايت.</ng-container>
+                                    </ng-container>
+                                </div>
 
                                 <!-- Attached files list -->
                                 <ul *ngIf="item.attachedFiles?.length > 0" class="list-unstyled mt-2">

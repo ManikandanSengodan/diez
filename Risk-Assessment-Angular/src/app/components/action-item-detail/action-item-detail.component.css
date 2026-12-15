@@ -305,3 +305,19 @@ input[type="file"]::-webkit-file-upload-button {
     z-index: 100;
     -webkit-appearance: none;
 }
+
+/* Upload rules hint and file error under the Choose Files box */
+.file-hint {
+    margin-top: 0.4vw;
+    font-family: 'Radikal Light', sans-serif;
+    font-size: 0.8vw;
+    color: #6b6b6b;
+}
+
+.file-error {
+    margin-top: 0.3vw;
+    font-family: 'Radikal Light', sans-serif;
+    font-size: 0.9vw;
+    color: #df1831;
+    overflow-wrap: anywhere;
+}
