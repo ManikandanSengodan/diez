@@ -14,9 +14,9 @@
           <span class="header-font">Assessment Name: </span>
           <span class="font-radikal-light">{{ enforcementDetail[0]?.mde_assessmentaccount?.mde_name || enforcementDetail[0]?.mde_AssessmentEntity?.name }}</span>
         </div>
-        <div *ngIf="isArabic" style="text-align: right; display: flex; justify-content: flex-start; gap: 5px;">
+        <div *ngIf="isArabic" class="header-line-rtl" dir="rtl">
+          <span class="header-font">اسم التقييم: </span>
           <span class="font-radikal-light">{{ enforcementDetail[0]?.mde_assessmentaccount?.mde_name || enforcementDetail[0]?.mde_AssessmentEntity?.name }}</span>
-          <span class="header-font">:اسم التقييم</span>
         </div>
         <div *ngIf="!isArabic">
           <span class="header-font">Total Administrative Penalties: </span>
@@ -26,22 +26,22 @@
           <span class="header-font">Total Appealed Administrative Penalties: </span>
           <span class="font-radikal-light">{{ totalAppealedPenalties | number:'1.0-2' }} AED</span>
         </div>
-        <div *ngIf="isArabic" style="text-align: right; display: flex; justify-content: flex-start; gap: 5px;">
+        <div *ngIf="isArabic" class="header-line-rtl" dir="rtl">
+          <span class="header-font">إجمالي الجزاءات الإدارية: </span>
           <span class="font-radikal-light">{{ totalAdministrativePenalties | number:'1.0-2' }} درهم</span>
-          <span class="header-font">:إجمالي الجزاءات الإدارية</span>
         </div>
-        <div *ngIf="isArabic" style="text-align: right; display: flex; justify-content: flex-start; gap: 5px;">
+        <div *ngIf="isArabic" class="header-line-rtl" dir="rtl">
+          <span class="header-font">إجمالي الجزاءات الإدارية المتظلَّم منها: </span>
           <span class="font-radikal-light">{{ totalAppealedPenalties | number:'1.0-2' }} درهم</span>
-          <span class="header-font">:إجمالي الجزاءات الإدارية المتظلَّم منها</span>
         </div>
 
         <div *ngIf="!isArabic">
           <span class="header-font">Inspection: </span>
           <span class="font-radikal-light">{{ enforcementDetail[0]?.mde_InspectionPlan?.mde_name }}</span>
         </div>
-        <div *ngIf="isArabic" style="text-align: right; display: flex; justify-content: flex-start; gap: 5px;">
+        <div *ngIf="isArabic" class="header-line-rtl" dir="rtl">
+          <span class="header-font">التفتيش: </span>
           <span class="font-radikal-light">{{ enforcementDetail[0]?.mde_InspectionPlan?.mde_actionplannamearabic || enforcementDetail[0]?.mde_InspectionPlan?.mde_name }}</span>
-          <span class="header-font">:التفتيش</span>
         </div>
 
         <!-- Action item summary (summed across all enforcement cards) -->
@@ -144,7 +144,7 @@
                     <div class="action-item-title" [ngClass]="isArabic ? 'action-item-title-ar rtl' :''">
                       <span *ngIf="!isArabic">{{ actionItem?.mde_name }}</span>
                       <span *ngIf="isArabic">{{ actionItem?.mde_actionitemarabicname || actionItem?.mde_name }}</span>
-                      <a href="#" class="resolve-btn" *ngIf="!isActionItemUnderReview(actionItem)" (click)="openActionItem(enforcement, $event)">
+                      <a href="#" class="resolve-btn" *ngIf="canResolveActionItem(actionItem)" (click)="openActionItem(enforcement, $event, actionItem)">
                         <ng-container *ngIf="!isArabic">Click here to resolve in Action Items</ng-container>
                         <ng-container *ngIf="isArabic">انقر هنا للمعالجة في بنود الإجراءات</ng-container>
                       </a>

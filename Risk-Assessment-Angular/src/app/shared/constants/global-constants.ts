@@ -81,22 +81,26 @@ export class GlobalConstants {
         INSPECTOR_REJECTED: { name: 'Rejected', value: 755020013 },
 
     }
+    // Assessment account status (mde_questionaireaccounts.mde_questionairestatus). Same codes as the backend
+    // (server.js): 001 = Assessment Under Review, 011 = Submitted for Internal Review, 013 = rejected by the inspector.
     public static ASSESSMENT_ACCOUNT_STATUSES = {
-        IN_PROGRESS: { name: 'Assessment In Progress', value: 755020000 },
-        UNDER_REVIEW: { name: 'Assessment Under Review', value: 755020001 },
+        DRAFT: { name: 'Draft', value: 755020000 },
+        UNDER_REVIEW: { name: 'Under Review', value: 755020001 },
         APPROVED: { name: 'Approved', value: 755020002 },
-        RETURNED_BY_SUPERVISOR: { name: 'Return by Supervisor', value: 755020003 },
-        SUBMITTED_BY_EXECUTOR_OFFICER: { name: 'Submitted by Executor-Officer', value: 755020004 },
-        RETURNED_BY_EXECUTOR_MANAGER: { name: 'Return by Executor-Manager', value: 755020005 },
-        REVIEW_COMPLETE: { name: 'Review Complete', value: 755020006 },
-        CLOSED: { name: 'Closed', value: 755020007 },
-        COMPLETE: { name: 'Complete', value: 755020008 },
-        HOLD: { name: 'Hold', value: 755020009 },
-        TERMINATED: { name: 'Terminated', value: 755020010 },
         SUBMITTED_FOR_INTERNAL_REVIEW: { name: 'Submitted for Internal Review', value: 755020011 },
-        OVERDUE: { name: 'Overdue', value: 755020012 },
-        RETURNED_BY_INSPECTOR: { name: 'Return by Inspector', value: 755020013 }
-        };
+        RETURNED_BY_INSPECTOR: { name: 'Returned by Inspector', value: 755020013 }
+    };
+
+    // Action ITEM status codes (mde_actionitem.mde_actionitemstatus). They differ from the action PLAN status codes below.
+    public static ACTION_ITEM_STATUS_CODES = {
+        UNDER_REVIEW: 755020002,
+        RETURNED_BY_INSPECTOR: 755020003
+    };
+    // In Progress, Pending, Warning 1-3, Suspension, strike off: the client still has to work on these (Pending page)
+    public static PENDING_ACTION_ITEM_STATUS_CODES = [755020001, 755020007, 755020009, 755020010, 755020011, 755020012, 755020013];
+    // Under Review, Approved, Return by Supervisor, Terminated: already handled (Historical page)
+    public static HISTORICAL_ACTION_ITEM_STATUS_CODES = [755020002, 755020004, 755020005, 755020006];
+
     public static ACTION_PLAN_ITEM_STATUSES = {
         DRAFT: { value: 755020000, name: "Draft", arabic:"المسودة" },
         IN_PROGRESS: { value: 755020001, name: "In Progress" },
@@ -106,9 +110,9 @@ export class GlobalConstants {
         OVERDUE: { value: 755020005, name: "Overdue" },
         TERMINATED: { value: 755020006, name: "Terminated" },
         PENDING: { value: 755020007, name: "Pending",arabic:"قيد الانتظار" },
-        WARNING1: { value: 755020007, name: "Warning 1" },
-        WARNING2: { value: 755020007, name: "Warning 2" },
-        WARNING3: { value: 755020007, name: "Warning 3" },
+        WARNING1: { value: 755020010, name: "Warning 1" },
+        WARNING2: { value: 755020011, name: "Warning 2" },
+        WARNING3: { value: 755020012, name: "Warning 3" },
         SUSPENSION: { value: 755020013, name: "Suspension" },
         STRIKEOFF: { value: 755020014, name: "strike off" },
     };

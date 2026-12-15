@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { catchError, EMPTY, finalize, forkJoin, from, NEVER, of, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, forkJoin, from, NEVER, of, switchMap, take, tap } from 'rxjs';
 import { ActionPlanService } from 'src/app/core/services/action-plan.service';
 import { AssessmentService } from 'src/app/core/services/assessment.service';
 import { CommonService } from 'src/app/core/services/common.service';
@@ -123,7 +123,7 @@ navigateToLinkedAssessment(event: Event): void {
   //           item.comments = "";
   //           item.disableSubmit = false;
   //           // item.fileName = "test.pdf";
-  //           item.isSubmitted = item?.actionItemStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.UNDER_REVIEW.name;
+  //           item.isSubmitted = Number(item?.actionItemStatusCode) === GlobalConstants.ACTION_ITEM_STATUS_CODES.UNDER_REVIEW;
   //           item.showError = false;
   //         }
   //         return item;
@@ -166,7 +166,7 @@ navigateToLinkedAssessment(event: Event): void {
 
         if (this.isRejected) {
           this.actionItemsList = this.actionItemsList.filter((item: any) =>
-            item.actionItemStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.REJECTED.name
+            Number(item?.actionItemStatusCode) === GlobalConstants.ACTION_ITEM_STATUS_CODES.RETURNED_BY_INSPECTOR
           );
         }
 
@@ -174,17 +174,21 @@ navigateToLinkedAssessment(event: Event): void {
           if (item) {
             item.comments = "";
             item.disableSubmit = false;
-            item.isSubmitted = item?.actionItemStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.UNDER_REVIEW.name;
+            item.isSubmitted = Number(item?.actionItemStatusCode) === GlobalConstants.ACTION_ITEM_STATUS_CODES.UNDER_REVIEW;
             item.showError = false;
           }
           return item;
         });
 
-        // Pending page: only items not yet submitted. Historical page: only submitted (Under Review) items.
+        // Pending page: items the client still has to work on. Historical page: items already handled.
+        // Returned (Rejected) items only show on the Resubmit Action Plans page.
+        // Status codes: see GlobalConstants (they match the CRM action item status option set).
         if (this.isPending) {
-          this.actionItemsList = this.actionItemsList?.filter((item: any) => !item?.isSubmitted);
+          this.actionItemsList = this.actionItemsList?.filter((item: any) =>
+            GlobalConstants.PENDING_ACTION_ITEM_STATUS_CODES.includes(Number(item?.actionItemStatusCode)));
         } else if (this.isHistorical) {
-          this.actionItemsList = this.actionItemsList?.filter((item: any) => item?.isSubmitted);
+          this.actionItemsList = this.actionItemsList?.filter((item: any) =>
+            GlobalConstants.HISTORICAL_ACTION_ITEM_STATUS_CODES.includes(Number(item?.actionItemStatusCode)));
         }
 
         const filesRqstBody = {
@@ -203,6 +207,7 @@ navigateToLinkedAssessment(event: Event): void {
                 const files = resp.filter((item: any) => item.responseguid == actionItem.actionItemId) || [];
                 actionItem.attachedFiles = files.map((f: any) => ({
                   name: f.filename,
+                  annotationId: f.annotationid,
                   isExisting: true,
                 }));
               }
@@ -486,15 +491,12 @@ navigateToLinkedAssessment(event: Event): void {
           this.updateUploadProgress(0);
         })
       )
-        .subscribe((joinedResp: any) => {
-          const isActionItemSaved = this.commonService.decryptUsingAES256(joinedResp?.saveActionItem?.data)?.isUpdated ?? false;
-          // For files: check if all uploads succeeded:
-          const uploadFilesResults = joinedResp?.uploadFiles || [];
-          const isFileUploaded = uploadFilesResults.every((resp: any) => {
-            return this.commonService.decryptUsingAES256(resp?.data)?.isUploaded ?? false;
-          });
-
-          // console.log("update statuses", isActionItemSaved, isFileUploaded);
+        .subscribe({
+        next: (joinedResp: any) => {
+          const isActionItemSaved = this.safeDecrypt(joinedResp?.saveActionItem?.data)?.isUpdated ?? false;
+          // Files are optional: with none attached the upload list is [null], which counts as nothing to check.
+          const uploadFilesResults = (joinedResp?.uploadFiles || []).filter((resp: any) => resp?.data);
+          const isFileUploaded = uploadFilesResults.every((resp: any) => this.safeDecrypt(resp.data)?.isUploaded ?? false);
 
           if (isActionItemSaved) {
             actionItem.isSubmitted = true;
@@ -502,10 +504,83 @@ navigateToLinkedAssessment(event: Event): void {
             actionItem.commentHistory = conversationHistory;
             // You could clear attached files here or keep for history if needed
             this.actionPlanService.setActionPlanCountChange(true);
-            this.populateActionItemsData();
+            // Refresh the list once the user clicks OK on the success popup
+            this.openSubmitSuccessPopup(isFileUploaded, () => this.populateActionItemsData());
+          } else {
+            this.openSubmitErrorPopup();
           }
-        });
+        },
+        // HTTP errors (401/403/500) already get a popup from the HTTP interceptor; finalize() above resets the button and upload overlay
+        error: () => { }
+      });
     }
+  }
+
+  // Decrypt without throwing, so one bad response can't stop the popup / refresh after a submit
+  private safeDecrypt(value: any): any {
+    try {
+      return value ? this.commonService.decryptUsingAES256(value) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Success popup shown after an action item is submitted (pending and rejected/resubmit pages share this component)
+  private openSubmitSuccessPopup(filesUploaded: boolean = true, onClosed?: () => void) {
+    let message: string;
+    if (filesUploaded) {
+      message = this.isArabic ? 'تم تقديم عنصر العمل بنجاح' : 'Action item has been submitted successfully.';
+    } else {
+      message = this.isArabic
+        ? 'تم تقديم عنصر العمل، ولكن تعذر رفع بعض الملفات.'
+        : 'Action item has been submitted, but some files could not be uploaded.';
+    }
+    this.showNotification(message, onClosed);
+  }
+
+  private openSubmitErrorPopup() {
+    this.showNotification(this.isArabic
+      ? 'تعذر تقديم عنصر العمل. يرجى المحاولة مرة أخرى.'
+      : 'Unable to submit the action item. Please try again.');
+  }
+
+  private showNotification(message: string, onClosed?: () => void) {
+    this.modalRef = this.modalService.show(NotificationComponent, {
+      ignoreBackdropClick: true,
+      initialState: { message, messageOne: '', redirectTo: '', cancelButton: false }
+    });
+    if (onClosed) {
+      this.modalRef.onHidden?.pipe(take(1)).subscribe(() => onClosed());
+    }
+  }
+
+  // commentHistory is one string: "<name> - <d.m.yyyy> : <comment>" entries joined by new lines.
+  // Split it into entries (a line without that prefix is a continuation of the previous comment) so each shows as its own chat message.
+  private commentEntriesCache = new Map<string, { author: string; date: string; text: string }[]>();
+
+  getCommentEntries(historyValue: string | string[] | null | undefined): { author: string; date: string; text: string }[] {
+    // populatepdfMasterData() turns commentHistory into an array of lines after loading, so accept both forms
+    const history = Array.isArray(historyValue) ? historyValue.join('\n') : historyValue;
+    if (!history || typeof history !== 'string') return [];
+    const cached = this.commentEntriesCache.get(history);
+    if (cached) return cached;
+
+    const entries: { author: string; date: string; text: string }[] = [];
+    // Also matches lines added from CRM such as "Inspector- 15.12.2026: reject" (spacing around "-" and ":" varies)
+    const startOfEntry = /^(.*?)\s*-\s*(\d{1,2}[./]\d{1,2}[./]\d{4})\s*:\s*(.*)$/;
+    history.split(/\r?\n/).forEach(line => {
+      const match = startOfEntry.exec(line);
+      if (match) {
+        entries.push({ author: match[1].trim(), date: match[2], text: match[3] });
+      } else if (entries.length) {
+        entries[entries.length - 1].text += '\n' + line;
+      } else if (line.trim()) {
+        entries.push({ author: '', date: '', text: line });
+      }
+    });
+    entries.forEach(e => e.text = e.text.trim());
+    this.commentEntriesCache.set(history, entries);
+    return entries;
   }
 
   private _buildConversationHistory(actionItem: any): string {
@@ -513,8 +588,12 @@ navigateToLinkedAssessment(event: Event): void {
     const dateString = `${currentDate.getDate()}.${currentDate.getMonth() + 1}.${currentDate.getFullYear()}`;
     const userComment = `${this.userDetails?.firstname} ${this.userDetails?.lastname} - ${dateString} : ${actionItem.comments}`;
 
-    if (actionItem?.commentHistory) {
-      return actionItem.commentHistory + "\n" + userComment;
+    // commentHistory is an array of lines once the list has loaded (see populatepdfMasterData); a plain "+" would join it with commas
+    const existing = Array.isArray(actionItem?.commentHistory)
+      ? actionItem.commentHistory.join('\n')
+      : actionItem?.commentHistory;
+    if (existing) {
+      return existing + "\n" + userComment;
     }
     return userComment;
   }
@@ -548,7 +627,7 @@ navigateToLinkedAssessment(event: Event): void {
 
     return from(this.commonService.fileToBase64(attachmentRqstBody.documentBody)).pipe(
       switchMap((data: any) => {
-       // CRM needs only the base64 content, without the "data:<type>;base64," prefix
+        // CRM needs only the base64 content, without the "data:<type>;base64," prefix
         attachmentRqstBody.documentBody = data?.split(',')[1];
         return this.assessmentService.uploadFileToServer(attachmentRqstBody);
       })
@@ -642,6 +721,8 @@ navigateToLinkedAssessment(event: Event): void {
     };
     this.modalRefConfirm = this.modalService.show(SubmitConfirmationComponent, { initialState });
 
+    // Drop the previous listener, otherwise every earlier submit stays subscribed and a later 'OK' re-submits those items too
+    this.notificationSubscription?.unsubscribe();
     this.notificationSubscription = this.categoryService.submitConfirmationStatus$.subscribe((value) => {
       if (value == 'ok') {
         this.submitActionItem(actionItem);
@@ -668,10 +749,80 @@ navigateToLinkedAssessment(event: Event): void {
     const filesArray = Array.from(input.files);
 
     // Example: Append files to item.attachedFiles (can adapt to replace if needed)
-    item.attachedFiles = item.attachedFiles.concat(filesArray);
+    item.attachedFiles = (item.attachedFiles || []).concat(filesArray);
 
     // Clear the input so the same file can be re-selected if required
     input.value = '';
+  }
+
+  // Remove a file the user selected but has not submitted yet. Files already stored in CRM are never removed here.
+  removeNewFile(item: any, fileIndex: number) {
+    if (!this.isAssessmentActionable || item?.isSubmitted) return;
+    const file = item?.attachedFiles?.[fileIndex];
+    if (!file || file.isExisting) return;
+    item.attachedFiles.splice(fileIndex, 1);
+    item.fileName = item.attachedFiles.length
+      ? item.attachedFiles.map((f: any) => f.name).join(', ')
+      : null;
+  }
+
+  // Download one file already stored in CRM for this action item
+  downloadAttachment(item: any, file: any) {
+    if (!this.isRejected || !file?.isExisting || !file?.annotationId || !item?.actionItemId) return;
+    const rqstBody = {
+      responseguid: item.actionItemId,
+      type: 'actionitem',
+      isDownload: true,
+      isMultipleFiles: true,
+      annotationId: file.annotationId
+    };
+    this.assessmentService.fetchUploadedFile(rqstBody).subscribe({
+      next: (res: any) => {
+        const decrypted = res?.data ? this.commonService.decryptUsingAES256(res.data) : null;
+        const found = Array.isArray(decrypted) ? decrypted[0] : decrypted;
+        if (!found?.documentbody) {
+          this.openDownloadErrorPopup();
+          return;
+        }
+        this.saveBase64AsFile(found.documentbody, found.mimetype, found.filename || file.name);
+      },
+      error: () => this.openDownloadErrorPopup()
+    });
+  }
+
+  private saveBase64AsFile(base64: string, mimeType: string | null | undefined, fileName: string) {
+    try {
+      const clean = base64.replace(/^data:[^;,]*;base64,/i, '');
+      const bytes = Uint8Array.from(atob(clean), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: mimeType || this.mimeFromName(fileName) });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch {
+      this.openDownloadErrorPopup();
+    }
+  }
+
+  private mimeFromName(fileName: string): string {
+    const ext = (fileName?.split('.').pop() || '').toLowerCase();
+    const map: any = {
+      pdf: 'application/pdf', txt: 'text/plain', doc: 'application/msword',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png'
+    };
+    return map[ext] || 'application/octet-stream';
+  }
+
+  private openDownloadErrorPopup() {
+    const message = this.isArabic ? 'تعذّر تنزيل الملف' : 'Unable to download the file';
+    this.modalRef = this.modalService.show(NotificationComponent, {
+      initialState: { message, redirectTo: '', cancelButton: false }
+    });
   }
 
   // Delete a file from the attachedFiles list for an item

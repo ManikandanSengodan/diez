@@ -498,3 +498,9 @@ a.resolve-btn {
     margin-left: auto;
     margin-right: auto;
 }
+
+/* Arabic header lines (assessment name, penalties, inspection): right to left, label on the right */
+.action-item-section-header .header-line-rtl {
+    direction: rtl;
+    text-align: right;
+}

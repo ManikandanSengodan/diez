@@ -7,6 +7,7 @@ import { CommonService } from 'src/app/core/services/common.service';
 import { StorageService } from 'src/app/core/services/storage.service';
 import { EnforcementService } from 'src/app/core/services/enforcement.service';
 import { ActionPlanService } from 'src/app/core/services/action-plan.service';
+import { GlobalConstants } from 'src/app/shared/constants/global-constants';
 
 @Component({
   selector: 'app-enforcement-detail',
@@ -274,6 +275,18 @@ export class EnforcementDetailComponent implements OnInit {
     return Number(actionItem?.mde_actionitemstatus) === UNDER_REVIEW_STATUS;
   }
 
+  // "Click here to resolve" is shown only for action items the client can work on in Action Items:
+  // pending ones (In Progress, Pending, Warning 1-3, Suspension, strike off) and returned ones (Return By Inspector).
+  canResolveActionItem(actionItem: any): boolean {
+    const code = Number(actionItem?.mde_actionitemstatus);
+    return GlobalConstants.PENDING_ACTION_ITEM_STATUS_CODES.includes(code) ||
+      code === GlobalConstants.ACTION_ITEM_STATUS_CODES.RETURNED_BY_INSPECTOR;
+  }
+
+  isActionItemReturned(actionItem: any): boolean {
+    return Number(actionItem?.mde_actionitemstatus) === GlobalConstants.ACTION_ITEM_STATUS_CODES.RETURNED_BY_INSPECTOR;
+  }
+
   // Total / remediated action items, counted once per unique action item (an item can appear under
   // several enforcement cards, e.g. Warning 1/2/3 of the same clause).
   // Remediated = action item status Under Review (755020002).
@@ -398,48 +411,39 @@ export class EnforcementDetailComponent implements OnInit {
   }
 
   // "Click here to resolve in Action Items": open the action plan of this enforcement in Action Items.
-  // Same as picking the plan in the Pending / Rejected list: store it as 'selectedPlan' and open its details page.
-  openActionItem(enforcement: any, event: Event) {
+  // A returned (Return By Inspector) action item opens Resubmit Action Plans; every other item opens Pending Action Plans.
+  // The plan is stored as 'selectedPlan' and its details page is opened, like picking it in the list.
+  openActionItem(enforcement: any, event: Event, actionItem?: any) {
     event.preventDefault();
     const actionPlanId = enforcement?.mde_InspectionPlan?.mde_actionplanid;
     const userDetails = this.storageService.getSessionStorageData('userDetails');
+    const isReturned = this.isActionItemReturned(actionItem);
     const notFoundMsg = this.isArabic
-      ? 'لم يتم العثور على بند الإجراء ضمن بنود الإجراءات قيد الانتظار أو المرفوضة.'
-      : 'This action item was not found in Pending or Rejected Action Plans.';
+      ? (isReturned ? 'لم يتم العثور على بند الإجراء ضمن بنود الإجراءات المرفوضة.' : 'لم يتم العثور على بند الإجراء ضمن بنود الإجراءات قيد الانتظار.')
+      : (isReturned ? 'This action item was not found in Resubmit Action Plans.' : 'This action item was not found in Pending Action Plans.');
 
     if (!actionPlanId) {
       alert(notFoundMsg);
       return;
     }
 
-    const findPlan = (res: any) => {
-      if (!res?.data) return null;
-      const resp = this.commonService.decryptUsingAES256(res?.data);
-      return (resp?.actionPlans || []).find((plan: any) => plan?.actionPlanId == actionPlanId) || null;
-    };
-    const openPlan = (plan: any, category: string) => {
-      this.storageService.setSessionStorageData('selectedPlan', plan);
-      this.router.navigate(['executor-dashboard/action-items/' + category + '/details'], { queryParams: {} });
-    };
+    const rqstBody = isReturned
+      ? { assessmentUnitGuid: userDetails?.assessmentUnitValue, isRejected: true }
+      : { assessmentUnitGuid: userDetails?.assessmentUnitValue, isPending: true };
+    const request$ = isReturned
+      ? this.actionPlanService.getRejectedActionPlans(rqstBody)
+      : this.actionPlanService.getPendingActionPlans(rqstBody);
 
-    // check Pending first, then Rejected
-    this.actionPlanService.getPendingActionPlans({ assessmentUnitGuid: userDetails?.assessmentUnitValue, isPending: true })
-      .subscribe((pendingRes: any) => {
-        const pendingPlan = findPlan(pendingRes);
-        if (pendingPlan) {
-          openPlan(pendingPlan, 'pending');
-          return;
-        }
-        this.actionPlanService.getRejectedActionPlans({ assessmentUnitGuid: userDetails?.assessmentUnitValue, isRejected: true })
-          .subscribe((rejectedRes: any) => {
-            const rejectedPlan = findPlan(rejectedRes);
-            if (rejectedPlan) {
-              openPlan(rejectedPlan, 'rejected');
-            } else {
-              alert(notFoundMsg);
-            }
-          }, (error: any) => console.error('Error fetching rejected action plans', error));
-      }, (error: any) => console.error('Error fetching pending action plans', error));
+    request$.subscribe((res: any) => {
+      const resp = res?.data ? this.commonService.decryptUsingAES256(res.data) : null;
+      const plan = (resp?.actionPlans || []).find((p: any) => p?.actionPlanId == actionPlanId);
+      if (!plan) {
+        alert(notFoundMsg);
+        return;
+      }
+      this.storageService.setSessionStorageData('selectedPlan', plan);
+      this.router.navigate(['executor-dashboard/action-items/' + (isReturned ? 'rejected' : 'pending') + '/details'], { queryParams: {} });
+    }, (error: any) => console.error('Error fetching action plans', error));
   }
 
   // Add small UI state for each row
