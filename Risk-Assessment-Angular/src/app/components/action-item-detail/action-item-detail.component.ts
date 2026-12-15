@@ -491,15 +491,12 @@ navigateToLinkedAssessment(event: Event): void {
           this.updateUploadProgress(0);
         })
       )
-        .subscribe((joinedResp: any) => {
-          const isActionItemSaved = this.commonService.decryptUsingAES256(joinedResp?.saveActionItem?.data)?.isUpdated ?? false;
-          // For files: check if all uploads succeeded:
-          const uploadFilesResults = joinedResp?.uploadFiles || [];
-          const isFileUploaded = uploadFilesResults.every((resp: any) => {
-            return this.commonService.decryptUsingAES256(resp?.data)?.isUploaded ?? false;
-          });
-
-          // console.log("update statuses", isActionItemSaved, isFileUploaded);
+        .subscribe({
+        next: (joinedResp: any) => {
+          const isActionItemSaved = this.safeDecrypt(joinedResp?.saveActionItem?.data)?.isUpdated ?? false;
+          // Files are optional: with none attached the upload list is [null], which counts as nothing to check.
+          const uploadFilesResults = (joinedResp?.uploadFiles || []).filter((resp: any) => resp?.data);
+          const isFileUploaded = uploadFilesResults.every((resp: any) => this.safeDecrypt(resp.data)?.isUploaded ?? false);
 
           if (isActionItemSaved) {
             actionItem.isSubmitted = true;
@@ -508,21 +505,76 @@ navigateToLinkedAssessment(event: Event): void {
             // You could clear attached files here or keep for history if needed
             this.actionPlanService.setActionPlanCountChange(true);
             this.populateActionItemsData();
-            this.openSubmitSuccessPopup();
+            this.openSubmitSuccessPopup(isFileUploaded);
+          } else {
+            this.openSubmitErrorPopup();
           }
-        });
+        },
+        // HTTP errors (401/403/500) already get a popup from the HTTP interceptor; finalize() above resets the button and upload overlay
+        error: () => { }
+      });
+    }
+  }
+
+  // Decrypt without throwing, so one bad response can't stop the popup / refresh after a submit
+  private safeDecrypt(value: any): any {
+    try {
+      return value ? this.commonService.decryptUsingAES256(value) : null;
+    } catch {
+      return null;
     }
   }
 
   // Success popup shown after an action item is submitted (pending and rejected/resubmit pages share this component)
-  private openSubmitSuccessPopup() {
-    const message = this.isArabic
-      ? 'تم تقديم عنصر العمل بنجاح'
-      : 'Action item has been submitted successfully.';
+  private openSubmitSuccessPopup(filesUploaded: boolean = true) {
+    let message: string;
+    if (filesUploaded) {
+      message = this.isArabic ? 'تم تقديم عنصر العمل بنجاح' : 'Action item has been submitted successfully.';
+    } else {
+      message = this.isArabic
+        ? 'تم تقديم عنصر العمل، ولكن تعذر رفع بعض الملفات.'
+        : 'Action item has been submitted, but some files could not be uploaded.';
+    }
+    this.showNotification(message);
+  }
+
+  private openSubmitErrorPopup() {
+    this.showNotification(this.isArabic
+      ? 'تعذر تقديم عنصر العمل. يرجى المحاولة مرة أخرى.'
+      : 'Unable to submit the action item. Please try again.');
+  }
+
+  private showNotification(message: string) {
     this.modalRef = this.modalService.show(NotificationComponent, {
       ignoreBackdropClick: true,
       initialState: { message, messageOne: '', redirectTo: '', cancelButton: false }
     });
+  }
+
+  // commentHistory is one string: "<name> - <d.m.yyyy> : <comment>" entries joined by new lines.
+  // Split it into entries (a line without that prefix is a continuation of the previous comment) so each shows as its own chat message.
+  private commentEntriesCache = new Map<string, { author: string; date: string; text: string }[]>();
+
+  getCommentEntries(history: string | null | undefined): { author: string; date: string; text: string }[] {
+    if (!history || typeof history !== 'string') return [];
+    const cached = this.commentEntriesCache.get(history);
+    if (cached) return cached;
+
+    const entries: { author: string; date: string; text: string }[] = [];
+    const startOfEntry = /^(.*?) - (\d{1,2}\.\d{1,2}\.\d{4}) : ?(.*)$/;
+    history.split(/\r?\n/).forEach(line => {
+      const match = startOfEntry.exec(line);
+      if (match) {
+        entries.push({ author: match[1].trim(), date: match[2], text: match[3] });
+      } else if (entries.length) {
+        entries[entries.length - 1].text += '\n' + line;
+      } else if (line.trim()) {
+        entries.push({ author: '', date: '', text: line });
+      }
+    });
+    entries.forEach(e => e.text = e.text.trim());
+    this.commentEntriesCache.set(history, entries);
+    return entries;
   }
 
   private _buildConversationHistory(actionItem: any): string {
@@ -659,6 +711,8 @@ navigateToLinkedAssessment(event: Event): void {
     };
     this.modalRefConfirm = this.modalService.show(SubmitConfirmationComponent, { initialState });
 
+    // Drop the previous listener, otherwise every earlier submit stays subscribed and a later 'OK' re-submits those items too
+    this.notificationSubscription?.unsubscribe();
     this.notificationSubscription = this.categoryService.submitConfirmationStatus$.subscribe((value) => {
       if (value == 'ok') {
         this.submitActionItem(actionItem);
