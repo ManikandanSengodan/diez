@@ -190,7 +190,7 @@
                             </div>
                         </section>
                         <!-- <section [attr.id]="'commentHistory-'+item.actionItemId" class="collapse">{{item.commentHistory}}</section> -->
-                        <!-- Comment box and optional attachments: always visible (not on the historical page) -->
+                        <!-- Comment box and attachments: always visible (not on the historical page) -->
                         <section *ngIf="!isHistorical" class="action-item-interaction mt-1"
                             [attr.dir]="isArabic ? 'rtl' : 'ltr'">
                             <label class="action-item-field-label" [attr.for]="'commentsbox_'+item.actionItemId">
@@ -205,35 +205,21 @@
                                 [ngClass]="isArabic ? 'rightAlign' : ''"
                                 [disabled]="isView || item?.isSubmitted || !isAssessmentActionable"></textarea>
 
-                            <!-- File attachment section (optional) -->
-                            <div class="action-item-attachments" [attr.id]="'attachmentsection_' + item.actionItemId">
-                                <span class="action-item-field-label">
-                                    <ng-container *ngIf="!isArabic">Attachments <span class="optional-tag">(optional)</span></ng-container>
-                                    <ng-container *ngIf="isArabic">المرفقات <span class="optional-tag">(اختياري)</span></ng-container>
-                                </span>
+                            <!-- File attachment section -->
+                            <div [attr.id]="'attachmentsection_' + item.actionItemId">
 
-                                <div class="attachment-row">
-                                    <label class="file-pick-btn" [attr.for]="'notesupload_' + item.actionItemId"
-                                        [class.disabled]="item?.isSubmitted || !isAssessmentActionable">
-                                        <ng-container *ngIf="!isArabic">Choose Files</ng-container>
-                                        <ng-container *ngIf="isArabic">اختيار الملفات</ng-container>
-                                    </label>
-                                    <input notesupload class="file-input-hidden" [attr.id]="'notesupload_' + item.actionItemId"
-                                        type="file" multiple
-                                        [disabled]="item?.isSubmitted || !isAssessmentActionable"
-                                        (change)="onFileSelected($event, item)" />
-                                    <span class="attachment-hint" *ngIf="!(item.attachedFiles?.length > 0)">
-                                        <ng-container *ngIf="!isArabic">No file chosen</ng-container>
-                                        <ng-container *ngIf="isArabic">لم يتم اختيار أي ملف</ng-container>
-                                    </span>
-                                </div>
+                                <!-- File upload input - always visible unless submitted -->
+                                <input notesupload [attr.id]="'notesupload_' + item.actionItemId" type="file" multiple
+                                    [disabled]="item?.isSubmitted || !isAssessmentActionable" (change)="onFileSelected($event, item)" />
 
                                 <!-- Attached files list -->
-                                <ul *ngIf="item.attachedFiles?.length > 0" class="attachment-list list-unstyled">
-                                    <li *ngFor="let file of item.attachedFiles; let fi = index" class="attachment-chip">
-                                        <span class="attachment-name">{{file.name}}</span>
+                                <ul *ngIf="item.attachedFiles?.length > 0" class="list-unstyled mt-2">
+                                    <li *ngFor="let file of item.attachedFiles; let fi = index"
+                                        class="d-flex align-items-center">
+                                        <span>{{fi + 1}}. </span>
+                                        <span>{{file.name}}</span>
                                         <!-- Resubmit (rejected) page only: download a file already stored in CRM -->
-                                        <label *ngIf="isRejected && file.isExisting" class="ms-2 mb-0">
+                                        <label *ngIf="isRejected && file.isExisting" class="ms-2">
                                             <img [id]="'notesdownload_' + item.actionItemId + '_' + fi"
                                                 src="../../../assets/images/arrow-down.png" class="notes-icon"
                                                 style="cursor: pointer;" role="button" tabindex="0"
@@ -243,7 +229,7 @@
                                                 (keydown.enter)="downloadAttachment(item, file)" />
                                         </label>
                                         <!-- delete only the files selected now (before submit) -->
-                                        <label *ngIf="!file.isExisting && !item?.isSubmitted && isAssessmentActionable" class="ms-2 mb-0">
+                                        <label *ngIf="!file.isExisting && !item?.isSubmitted && isAssessmentActionable" class="ms-2">
                                             <img [id]="'notesdelete_' + item.actionItemId + '_' + fi"
                                                 src="../../../assets/images/delete.png" class="notes-icon"
                                                 style="cursor: pointer;" role="button" tabindex="0"
@@ -254,6 +240,7 @@
                                         </label>
                                     </li>
                                 </ul>
+
                             </div>
                         </section>
                         <section *ngIf="!isHistorical" class="action-item-submit-container"
