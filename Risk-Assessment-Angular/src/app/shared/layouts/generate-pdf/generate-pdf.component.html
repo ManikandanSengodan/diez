@@ -89,8 +89,9 @@
                     <td class="border">Comments History</td>
                     <td class="border">
                         <ng-container *ngIf="actionItem.commentHistory && actionItem.commentHistory.length>0">
-                            <ng-container *ngFor="let cmt of actionItem.commentHistory">
-                                <pre>{{ cmt }}</pre>
+                            <!-- newest first, same order as the Comment History on screen -->
+                            <ng-container *ngFor="let cmt of getCommentEntries(actionItem.commentHistory)">
+                                <pre>{{ cmt.author }}{{ cmt.author && cmt.date ? ' - ' : '' }}{{ cmt.date }}{{ (cmt.author || cmt.date) ? ' : ' : '' }}{{ cmt.text }}</pre>
                                 <br>
                             </ng-container>
                         </ng-container>

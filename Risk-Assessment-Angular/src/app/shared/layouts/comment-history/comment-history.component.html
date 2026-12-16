@@ -1,0 +1,16 @@
+<div class="comment-history" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+  <div class="comment-history-title">
+    <ng-container *ngIf="!isArabic">Comment History</ng-container>
+    <ng-container *ngIf="isArabic">سجل التعليقات</ng-container>
+  </div>
+  <div class="comment-chat" *ngIf="entries.length > 0">
+    <div class="comment-msg" *ngFor="let entry of entries">
+      <div class="comment-meta" *ngIf="entry.author || entry.date">
+        <span class="comment-author">{{ entry.author }}</span>
+        <span class="comment-date">{{ entry.date }}</span>
+      </div>
+      <div class="comment-text">{{ entry.text }}</div>
+    </div>
+  </div>
+  <div class="comment-chat comment-empty" *ngIf="entries.length === 0 && emptyText">{{ emptyText }}</div>
+</div>

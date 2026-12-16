@@ -3527,6 +3527,15 @@ app.post('/fetchActionItems', function (req, res, next) {
             let arr = [];
             if (resp && resp?.length > 0) {
                 //console.log(resp[0]);
+                // TEMPORARY (remove after checking): raw CRM field names of the first action item, to find how it links to its question(s)
+                try {
+                    const rawFirst = resp[0] || {};
+                    console.log('[TEMP actionitem raw keys]', Object.keys(rawFirst).join(', '));
+                    console.log('[TEMP actionitem raw lookups]', JSON.stringify(Object.fromEntries(
+                        Object.entries(rawFirst).filter(([k]) => /^_.*_value$/.test(k) || /question/i.test(k))
+                            .map(([k, v]) => [k, typeof v === 'string' && v.length > 80 ? v.slice(0, 80) + '...' : v])
+                    ), null, 2));
+                } catch (e) { }
                 resp?.forEach((ele) => {
                     let value = {
                         actionItemId: ele?.mde_actionitemid,

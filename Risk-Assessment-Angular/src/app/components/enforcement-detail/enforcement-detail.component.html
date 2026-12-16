@@ -237,17 +237,8 @@
 
               <!-- Comment History -->
               <div class="mt-3">
-                <details [ngClass]="isArabic ? 'pull-right rtl' : 'pull-left'">
-                  <summary>
-                    <ng-container *ngIf="!isArabic">Comment History</ng-container>
-                    <ng-container *ngIf="isArabic">سجل التعليقات</ng-container>
-                  </summary>
-                  <ng-container>
-                    <pre class="mt-0 mb-0 overflow-hidden">
-{{ enforcement.mde_comment || 'No comments' }}
-                    </pre>
-                  </ng-container>
-                </details>
+                <app-comment-history [history]="enforcement.mde_comment" [isArabic]="isArabic"
+                  [emptyText]="isArabic ? 'لا توجد تعليقات' : 'No comments'"></app-comment-history>
               </div>
               <div class="mt-2">
                 <details [ngClass]="isArabic ? 'pull-right rtl' : 'pull-left'">

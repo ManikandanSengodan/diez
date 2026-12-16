@@ -171,68 +171,10 @@
     padding: 1rem 0;
 }
 
-/* Comment History: one box, comments separated by a divider line */
-.comment-chat {
-    margin-top: 0.5vw;
-    margin-bottom: 0.8vw;
-    max-height: 18vw;
-    overflow-y: auto;
-    width: 40vw;
-    max-width: 100%;
-    background-color: #fff;
-    border: 0.05vw solid #d9e4ee;
-    border-radius: 0.6vw;
-    padding: 0.3vw 0.8vw;
-}
-
-.comment-msg {
-    padding: 0.6vw 0;
-    overflow-wrap: anywhere;
-}
-
-.comment-msg + .comment-msg {
-    border-top: 0.05vw solid #d9e4ee;
-}
-
-.comment-meta {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1vw;
-    margin-bottom: 0.2vw;
-}
-
-.comment-author {
-    font-family: 'Radikal Medium', sans-serif;
-    font-size: 0.85vw;
-}
-
-.comment-date {
-    font-family: 'Radikal Light', sans-serif;
-    font-size: 0.75vw;
-    color: #6b6b6b;
-    white-space: nowrap;
-}
-
-.comment-text {
-    font-family: 'Radikal Light', sans-serif;
-    font-size: 0.9vw;
-    white-space: pre-wrap;
-}
-
 .action-item-field-label.attachments-label {
     margin-bottom: 0.4vw;
 }
 
-/* Comment History is always open: heading only, no collapse arrow */
-.comment-history > summary {
-    list-style: none;
-    cursor: default;
-}
-
-.comment-history > summary::-webkit-details-marker {
-    display: none;
-}
 
 /* Comment box + attachments, stacked and aligned */
 .action-item-field-label {

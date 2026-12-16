@@ -15,6 +15,7 @@ import { RatMultiselectComponent } from './layouts/rat-multiselect/rat-multisele
 import { RatLoaderComponent } from './layouts/rat-loader/rat-loader.component';
 import { GeneratePdfComponent } from './layouts/generate-pdf/generate-pdf.component';
 import { UploadingComponent } from './models/uploading/uploading.component';
+import { CommentHistoryComponent } from './layouts/comment-history/comment-history.component';
 
 
 @NgModule({
@@ -32,7 +33,8 @@ import { UploadingComponent } from './models/uploading/uploading.component';
     RatMultiselectComponent,
     RatLoaderComponent,
     GeneratePdfComponent,
-    UploadingComponent
+    UploadingComponent,
+    CommentHistoryComponent
   ],
   imports: [
     CommonModule, ReactiveFormsModule, FormsModule
@@ -50,7 +52,8 @@ import { UploadingComponent } from './models/uploading/uploading.component';
     NotificationComponent,
     RatMultiselectComponent,
     RatLoaderComponent,
-    GeneratePdfComponent
+    GeneratePdfComponent,
+    CommentHistoryComponent
   ],
   schemas: [
     CUSTOM_ELEMENTS_SCHEMA

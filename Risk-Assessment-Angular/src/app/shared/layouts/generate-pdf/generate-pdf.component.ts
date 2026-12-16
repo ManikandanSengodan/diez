@@ -4,6 +4,7 @@ import 'jspdf-autotable';
 import { UserOptions } from 'jspdf-autotable';
 import { DATA } from './data';
 import '../../../../assets/fonts/Cairo-VariableFont_slnt,wght-normal';
+import { parseCommentHistory } from '../../utils/comment-history.util';
 // import './Cairo-VariableFont_slnt,wght-normal';
 
 
@@ -34,6 +35,11 @@ export class GeneratePdfComponent {
   DATA_COLUMN_WIDTH: any;
   HEADER_COLUMN_WIDTH: any;
 
+
+  // Comment history entries, newest first (same as on screen)
+  getCommentEntries(history: any) {
+    return parseCommentHistory(history);
+  }
 
   generatePdf() {
     const actionPlanTable: any = document.getElementById('actionPlanRef');
