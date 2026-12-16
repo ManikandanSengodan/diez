@@ -504,3 +504,46 @@ a.resolve-btn {
     direction: rtl;
     text-align: right;
 }
+
+/* Action item rows: numeral, name, and a Resolve button on the same line */
+.action-items-list .action-item-row {
+    align-items: center;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid #e3e8ef;
+}
+.action-items-list .action-item-row:last-of-type {
+    border-bottom: none;
+}
+.action-items-list .action-item-row .action-item-title {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+.resolve-action-btn {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    padding: 0.3rem 1rem;
+    border: 1px solid #000C5A;
+    border-radius: 0.3rem;
+    background-color: #fff;
+    color: #000C5A;
+    font-family: 'Radikal Medium', sans-serif;
+    font-size: 0.85vw;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.resolve-action-btn:hover,
+.resolve-action-btn:focus-visible {
+    background-color: #000C5A;
+    color: #fff;
+}
+.show-more-btn {
+    margin-top: 0.4rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #000C5A;
+    font-family: 'Radikal Medium', sans-serif;
+    font-size: 0.85vw;
+    text-decoration: underline;
+    cursor: pointer;
+}
