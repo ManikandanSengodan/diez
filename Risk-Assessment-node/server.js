@@ -7374,21 +7374,62 @@ app.post('/fetchEnforcementList', function (req, res, next) {
 });
 
 // Enforcement count for the header "Enforcement" tab: Active (755020000) + Draft (755020003) enforcements of the user's company
+// Header "Enforcement" tab count = number of enforcements on the Active page, added up over every assessment of the company.
+// Same rules as the page: statuses Active / Draft / Partially Paid, action items whose clause matches the violation's clause,
+// and Warning 1/2/3 records of the same violation clause count as one enforcement.
 app.post('/fetchEnforcementCount', function (req, res, next) {
     try {
         let decryptedRqst = decrypt_value(req.body.rqstBody);
         let assessmentUnitValue = req.user?.assessmentUnitValue || decryptedRqst?.assessmentUnitGuid;
 
-        let url = baseUrl + `v9.1/mde_enforcements?fetchXml=%3Cfetch%20version%3D%221.0%22%20output-format%3D%22xml-platform%22%20mapping%3D%22logical%22%20distinct%3D%22false%22%3E%0A%20%20%3Centity%20name%3D%22mde_enforcement%22%3E%0A%20%20%20%20%3Cattribute%20name%3D%22mde_enforcementid%22%20%2F%3E%0A%20%20%20%20%3Cattribute%20name%3D%22mde_name%22%20%2F%3E%0A%20%20%20%20%3Cattribute%20name%3D%22createdon%22%20%2F%3E%0A%20%20%20%20%3Cattribute%20name%3D%22mde_enforcementstatus%22%20%2F%3E%0A%20%20%20%20%3Cattribute%20name%3D%22mde_assessmententity%22%20%2F%3E%0A%20%20%20%20%3Cattribute%20name%3D%22mde_assessmentaccount%22%20%2F%3E%0A%20%20%20%20%3Corder%20attribute%3D%22mde_name%22%20descending%3D%22false%22%20%2F%3E%0A%20%20%20%20%3Cfilter%20type%3D%22and%22%3E%0A%20%20%20%20%20%20%20%3Ccondition%20attribute%3D%22mde_assessmententity%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20operator%3D%22eq%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20value%3D%22%7B${assessmentUnitValue}%7D%22%20%2F%3E%0A%09%20%20%3Ccondition%20attribute%3D%22mde_enforcementstatus%22%20operator%3D%22in%22%3E%0A%20%20%20%20%20%20%20%20%3Cvalue%3E755020000%3C%2Fvalue%3E%0A%20%20%20%20%20%20%20%20%3Cvalue%3E755020003%3C%2Fvalue%3E%0A%20%20%20%20%20%20%3C%2Fcondition%3E%0A%20%20%20%20%3C%2Ffilter%3E%0A%20%20%3C%2Fentity%3E%0A%3C%2Ffetch%3E`;
+        const fetchXml = `<fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false">
+  <entity name="mde_enforcement">
+    <attribute name="mde_enforcementid" />
+    <attribute name="mde_assessmentaccount" />
+    <filter type="and">
+      <condition attribute="mde_assessmententity" operator="eq" value="{${assessmentUnitValue}}" />
+      <condition attribute="mde_enforcementstatus" operator="in">
+        <value>755020000</value>
+        <value>755020003</value>
+        <value>755020005</value>
+      </condition>
+    </filter>
+    <link-entity name="mde_actionplan" from="mde_actionplanid" to="mde_inspectionplan" visible="false" link-type="outer" alias="actionplan">
+      <attribute name="mde_actionplanid" />
+      <link-entity name="mde_actionitem" alias="actionitem" link-type="inner" to="mde_actionplanid" from="mde_actionplan">
+        <attribute name="mde_actionitemid" />
+        <attribute name="mde_clausenumberonactionitem" />
+      </link-entity>
+    </link-entity>
+    <link-entity name="mde_violations" from="mde_violationsid" to="mde_violation" visible="false" link-type="outer" alias="violation">
+      <attribute name="mde_violationsid" />
+      <attribute name="mde_clausenumber" />
+    </link-entity>
+  </entity>
+</fetch>`;
+        let url = baseUrl + `v9.1/mde_enforcements?fetchXml=${encodeURIComponent(fetchXml)}`;
 
         let config = { ...configObj, url: url, headers: headersFileUpload };
 
         httpntlm.get(config, function success(error, response) {
             if (response?.statusCode == 200) {
                 let resp = (JSON.parse(response?.body))?.value || [];
+                const clean = (v) => (v === null || v === undefined) ? '' : String(v).trim();
+                const groups = new Set();
+                resp.forEach((rec) => {
+                    const enforcementClause = clean(rec?.['violation.mde_clausenumber']);
+                    const actionItemClause = clean(rec?.['actionitem.mde_clausenumberonactionitem']);
+                    // action item belongs to another clause -> not part of this enforcement
+                    if (enforcementClause && actionItemClause && enforcementClause !== actionItemClause) return;
+                    const violationId = clean(rec?.['violation.mde_violationsid']);
+                    const assessmentAccount = clean(rec?._mde_assessmentaccount_value);
+                    groups.add((violationId || enforcementClause)
+                        ? `${assessmentAccount}|${violationId}|${enforcementClause}`
+                        : `single|${clean(rec?.mde_enforcementid)}`);
+                });
                 return res.status(200).send({
                     'body': {
-                        data: encrypt_value({ count: resp.length }),
+                        data: encrypt_value({ count: groups.size }),
                         error: null
                     }
                 });
