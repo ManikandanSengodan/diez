@@ -136,20 +136,34 @@
                 <!-- Action items of this enforcement (listed after violation, article and reference) -->
                 <div class="action-items-list">
                   <div class="remediation-heading">{{ isArabic ? 'بنود إجراءات المعالجة' : 'Remediation Action Items' }}</div>
-                  <div class="action-item-header flex-row"
-                    *ngFor="let actionItem of (enforcement.actionItems?.length ? enforcement.actionItems : [enforcement.mde_actionitem]); let ai = index">
+                  <div class="action-item-header action-item-row flex-row"
+                    *ngFor="let actionItem of getVisibleActionItems(enforcement); let ai = index">
                     <div class="index-circle roman-circle">
                       <span><b>{{ toRoman(ai + 1) }}</b></span>
                     </div>
                     <div class="action-item-title" [ngClass]="isArabic ? 'action-item-title-ar rtl' :''">
-                      <span *ngIf="!isArabic">{{ actionItem?.mde_name }}</span>
-                      <span *ngIf="isArabic">{{ actionItem?.mde_actionitemarabicname || actionItem?.mde_name }}</span>
-                      <a href="#" class="resolve-btn" *ngIf="canResolveActionItem(actionItem)" (click)="openActionItem(enforcement, $event, actionItem)">
-                        <ng-container *ngIf="!isArabic">Click here to resolve in Action Items</ng-container>
-                        <ng-container *ngIf="isArabic">انقر هنا للمعالجة في بنود الإجراءات</ng-container>
-                      </a>
+                      <span class="font-radikal-light" *ngIf="!isArabic">{{ actionItem?.mde_name }}</span>
+                      <span class="font-radikal-light" *ngIf="isArabic">{{ actionItem?.mde_actionitemarabicname || actionItem?.mde_name }}</span>
                     </div>
+                    <button type="button" class="resolve-action-btn" *ngIf="canResolveActionItem(actionItem)"
+                      (click)="openActionItem(enforcement, $event, actionItem)"
+                      [attr.title]="isArabic ? 'انقر هنا للمعالجة في بنود الإجراءات' : 'Click here to resolve in Action Items'">
+                      <ng-container *ngIf="!isArabic">Resolve</ng-container>
+                      <ng-container *ngIf="isArabic">معالجة</ng-container>
+                    </button>
                   </div>
+
+                  <!-- Long lists: first 5 are shown, the rest sit behind a toggle -->
+                  <button type="button" class="show-more-btn" *ngIf="getActionItemsList(enforcement).length > ACTION_ITEMS_VISIBLE"
+                    (click)="enforcement.showAllActionItems = !enforcement.showAllActionItems"
+                    [attr.aria-expanded]="!!enforcement.showAllActionItems">
+                    <ng-container *ngIf="!enforcement.showAllActionItems">
+                      {{ isArabic ? 'عرض ' + (getActionItemsList(enforcement).length - ACTION_ITEMS_VISIBLE) + ' أخرى' : 'Show ' + (getActionItemsList(enforcement).length - ACTION_ITEMS_VISIBLE) + ' more' }}
+                    </ng-container>
+                    <ng-container *ngIf="enforcement.showAllActionItems">
+                      {{ isArabic ? 'عرض أقل' : 'Show less' }}
+                    </ng-container>
+                  </button>
                 </div>
                 </div>
                 </div>

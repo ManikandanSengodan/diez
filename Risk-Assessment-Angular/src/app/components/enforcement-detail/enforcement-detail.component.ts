@@ -244,6 +244,18 @@ export class EnforcementDetailComponent implements OnInit {
   }
 
   // 1 -> I, 2 -> II, ... used for the action item circles
+  // Action items of one enforcement card; lists longer than ACTION_ITEMS_VISIBLE show a "Show more" toggle
+  readonly ACTION_ITEMS_VISIBLE = 5;
+
+  getActionItemsList(enforcement: any): any[] {
+    return enforcement?.actionItems?.length ? enforcement.actionItems : [enforcement?.mde_actionitem];
+  }
+
+  getVisibleActionItems(enforcement: any): any[] {
+    const list = this.getActionItemsList(enforcement);
+    return enforcement?.showAllActionItems ? list : list.slice(0, this.ACTION_ITEMS_VISIBLE);
+  }
+
   toRoman(num: number): string {
     const map: [number, string][] = [
       [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'],
@@ -456,6 +468,7 @@ export class EnforcementDetailComponent implements OnInit {
       enf.showError = false;
       enf.fetchedDocuments = []; // Array to store documents for this specific enforcement item
       enf.showDocuments = false;
+      enf.showAllActionItems = false;
       enf.warnings = this.buildWarnings(enf);
       return enf;
     });
