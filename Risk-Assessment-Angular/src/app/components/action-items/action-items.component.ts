@@ -49,27 +49,16 @@ export class ActionItemsComponent implements OnInit {
       assessmentUnitGuid: this.userData?.assessmentUnitValue,
     };
 
-    this.actionPlanService.getAllActionPlans(rqstBody).subscribe((res: any) => {
-      if (res?.data) {
-        let decryptedData = this.commonService.decryptUsingAES256(res?.data);
-        let resp = JSON.parse(JSON.stringify(decryptedData));
-        if (resp.actionPlans.length > 0) {
-          this.allActionPlans = resp.actionPlans;
-          this.pendingCount = this.allActionPlans.filter((item: any) =>
-          (item.actionPlanStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.PENDING.name ||
-            item.actionPlanStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.IN_PROGRESS.name || 
-          item.actionPlanStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.WARNING1.name ||
-        item.actionPlanStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.WARNING2.name|| 
-      item.actionPlanStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.WARNING3.name ||
-      item.actionPlanStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.SUSPENSION.name ||
-      item.actionPlanStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.STRIKEOFF.name
-    )
-          ).length;
-          this.rejectedCount = this.allActionPlans.filter((item: any) => item.actionPlanStatus == GlobalConstants.ACTION_PLAN_ITEM_STATUSES.REJECTED.name).length;
+    this.actionPlanService.getActionPlanCounts(rqstBody).subscribe({
+      next: (res: any) => {
+        if (res?.data) {
+          const counts = this.commonService.decryptUsingAES256(res.data);
+          this.pendingCount = counts?.pendingCount ?? 0;
+          this.rejectedCount = counts?.rejectedCount ?? 0;
         }
-      }
-    }), (error: any) => {
-    }
+      },
+      error: () => { }
+    });
   }
 
   goToActionItem() {
