@@ -88,12 +88,14 @@ export class EnforcementDetailComponent implements OnInit {
         if (res?.data) {
           const decryptedData = this.commonService.decryptUsingAES256(res?.data);
           const allRecords = (Array.isArray(decryptedData) ? decryptedData : [decryptedData]).filter(Boolean);
-          this.enforcementCounts = this.buildEnforcementCounts(allRecords);
-          this.totalAdministrativePenalties = this.sumPerEnforcement(allRecords, 'mde_fineamount');
-          this.totalAppealedPenalties = this.sumPerEnforcement(allRecords, 'mde_waivedoffamount');
-          // action item counts use every enforcement in the response (like the enforcement counts), not only the cards
-          this.actionItemSummary = this.buildActionItemSummary(
-            this.groupByEnforcement(allRecords.map((item: any) => this.mapEnforcementRecord(item))));
+          // One enforcement = one violation clause of the action plan (Warning 1/2/3 of it are its steps; a repeated
+          // warning level keeps only its newest record). Counts and totals use every enforcement in the response
+          // (any status), not only the cards on this page.
+          const allGroups = this.groupByEnforcement(allRecords.map((item: any) => this.mapEnforcementRecord(item)));
+          this.enforcementCounts = this.buildEnforcementCounts(allGroups);
+          this.totalAdministrativePenalties = this.sumKeptRecords(allGroups, 'mde_fineamount');
+          this.totalAppealedPenalties = this.sumKeptRecords(allGroups, 'mde_waivedoffamount');
+          this.actionItemSummary = this.buildActionItemSummary(allGroups);
 
           if (this.isHistorical) {
             const historicalRecords = (Array.isArray(decryptedData) ? decryptedData : [decryptedData]).filter(Boolean)
@@ -197,13 +199,18 @@ export class EnforcementDetailComponent implements OnInit {
     };
   }
 
-  // The API returns one row per action item of the action plan. Keep only the action items whose
-  // clause number matches the enforcement's clause number, then show one card per enforcement + clause.
+  // The API returns one row per enforcement record x action item of the action plan, and an enforcement
+  // record exists for each warning level (Warning 1/2/3) of a clause. So:
+  //  1. keep only the action items whose clause number matches the enforcement's clause number
+  //  2. group by clause: one card per enforcement (violation clause), listing its action items once each
+  //  3. inside a card, a warning level that appears more than once keeps only its newest record (createdon)
+  //  4. the card shows the highest warning level reached, with Warning 1/2/3 built from the action item dates
   groupByEnforcement(records: any[]) {
-    const grouped: any[] = [];
-    const byKey = new Map<string, any>();
     const clean = (v: any) => (v === null || v === undefined) ? '' : String(v).trim();
+    const warningLevel = (rec: any) => Number(String(rec?.mde_name || '').replace(/\D/g, '')) || 0;
+    const createdOn = (rec: any) => new Date(rec?.createdon).getTime() || 0;
 
+    const groups = new Map<string, any[]>();
     (records || []).forEach((rec: any) => {
       const enforcementClause = clean(rec?.mde_Violation?.mde_clausenumber ?? rec?.['violation.mde_clausenumber']);
       const actionItemClause = clean(rec?.mde_actionitem?.mde_clausenumberonactionitem ?? rec?.['actionitem.mde_clausenumberonactionitem']);
@@ -211,34 +218,52 @@ export class EnforcementDetailComponent implements OnInit {
       // action item belongs to another clause -> not part of this enforcement
       if (enforcementClause && actionItemClause && enforcementClause !== actionItemClause) return;
 
-      const key = (rec?.mde_enforcementid || 'single') + '|' + enforcementClause;
-      let card = byKey.get(key);
-      if (!card) {
-        card = { ...rec, actionItems: [], enforcementRefs: [] };
-        grouped.push(card);
-        byKey.set(key, card);
-      }
+      const violationId = clean(rec?.mde_Violation?.mde_violationsid ?? rec?.['violation.mde_violationsid']);
+      const key = (violationId || enforcementClause) ? violationId + '|' + enforcementClause : (rec?.mde_enforcementid || 'single');
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(rec);
+    });
 
-      // keep every enforcement record of this card so submit/upload reach all of them
-      const enfId = rec?.mde_enforcementid;
-      if (enfId && !card.enforcementRefs.some((r: any) => r.id === enfId)) {
-        card.enforcementRefs.push({ id: enfId, mde_comment: rec?.mde_comment || '' });
-      }
+    const grouped: any[] = [];
+    groups.forEach((rows: any[]) => {
+      // newest record per warning level
+      const newestByLevel = new Map<number, any>();
+      rows.forEach((rec: any) => {
+        const level = warningLevel(rec);
+        const current = newestByLevel.get(level);
+        if (!current || createdOn(rec) >= createdOn(current)) newestByLevel.set(level, rec);
+      });
+      const kept = Array.from(newestByLevel.values());
+      const current = kept.reduce((best: any, rec: any) => warningLevel(rec) >= warningLevel(best) ? rec : best, kept[0]);
 
-      const actionItem = {
-        ...rec?.mde_actionitem,
-        mde_name: rec?.['actionitem.mde_name'] ?? rec?.mde_actionitem?.mde_name,
-        mde_actionitemid: rec?.['actionitem.mde_actionitemid'] ?? rec?.mde_actionitem?.mde_actionitemid,
-        mde_2ndwarningdate: rec?.['actionitem.mde_2ndwarningdate'] ?? rec?.mde_actionitem?.mde_2ndwarningdate,
-        mde_3rdwarningdate: rec?.['actionitem.mde_3rdwarningdate'] ?? rec?.mde_actionitem?.mde_3rdwarningdate,
-        enforcementName: rec?.mde_name,
-        mde_actionitemarabicname: rec?.['actionitem.mde_actionitemarabicname'] ?? rec?.mde_actionitem?.mde_actionitemarabicname,
-      };
-      const alreadyAdded = card.actionItems.some((x: any) =>
-        x.mde_actionitemid ? x.mde_actionitemid === actionItem.mde_actionitemid : x.mde_name === actionItem.mde_name);
-      if ((actionItem.mde_name || actionItem.mde_actionitemid) && !alreadyAdded) {
-        card.actionItems.push(actionItem);
-      }
+      const card: any = { ...current, actionItems: [], enforcementRefs: [], keptRecords: [] };
+
+      // keep every kept enforcement record of this card so submit/upload reach all of them
+      kept.forEach((rec: any) => {
+        const enfId = rec?.mde_enforcementid;
+        if (enfId && !card.enforcementRefs.some((r: any) => r.id === enfId)) {
+          card.enforcementRefs.push({ id: enfId, mde_comment: rec?.mde_comment || '' });
+        }
+        if (!card.keptRecords.some((r: any) => r?.mde_enforcementid === enfId)) card.keptRecords.push(rec);
+      });
+
+      rows.forEach((rec: any) => {
+        const actionItem = {
+          ...rec?.mde_actionitem,
+          mde_name: rec?.['actionitem.mde_name'] ?? rec?.mde_actionitem?.mde_name,
+          mde_actionitemid: rec?.['actionitem.mde_actionitemid'] ?? rec?.mde_actionitem?.mde_actionitemid,
+          mde_2ndwarningdate: rec?.['actionitem.mde_2ndwarningdate'] ?? rec?.mde_actionitem?.mde_2ndwarningdate,
+          mde_3rdwarningdate: rec?.['actionitem.mde_3rdwarningdate'] ?? rec?.mde_actionitem?.mde_3rdwarningdate,
+          enforcementName: current?.mde_name,
+          mde_actionitemarabicname: rec?.['actionitem.mde_actionitemarabicname'] ?? rec?.mde_actionitem?.mde_actionitemarabicname,
+        };
+        const alreadyAdded = card.actionItems.some((x: any) =>
+          x.mde_actionitemid ? x.mde_actionitemid === actionItem.mde_actionitemid : x.mde_name === actionItem.mde_name);
+        if ((actionItem.mde_name || actionItem.mde_actionitemid) && !alreadyAdded) {
+          card.actionItems.push(actionItem);
+        }
+      });
+      grouped.push(card);
     });
     return grouped;
   }
@@ -317,32 +342,30 @@ export class EnforcementDetailComponent implements OnInit {
   }
 
   // Active = Active (755020000) / Draft-Pending (755020003) / Partially Paid (755020005).
-  // Remediated = any other status (Closed, Cancelled, Paid, Void, ...). Counted once per enforcement.
-  buildEnforcementCounts(records: any[]) {
+  // Remediated = any other status (Closed, Cancelled, Paid, Void, ...). Counted once per enforcement (grouped card),
+  // using the status of the highest warning level reached.
+  buildEnforcementCounts(groups: any[]) {
     const ACTIVE_STATUSES = [755020000, 755020003, 755020005];
-    const active = new Set<string>();
-    const remediated = new Set<string>();
-    (records || []).forEach((rec: any) => {
-      const id = rec?.mde_enforcementid;
-      if (!id) return;
-      if (ACTIVE_STATUSES.includes(Number(rec?.mde_enforcementstatus))) {
-        active.add(id);
-      } else {
-        remediated.add(id);
-      }
+    let active = 0;
+    let remediated = 0;
+    (groups || []).forEach((group: any) => {
+      if (ACTIVE_STATUSES.includes(Number(group?.mde_enforcementstatus))) active++;
+      else remediated++;
     });
-    return { total: active.size + remediated.size, active: active.size, remediated: remediated.size };
+    return { total: active + remediated, active, remediated };
   }
 
-  // Sum of an amount field (mde_fineamount / mde_waivedoffamount), once per enforcement
-  sumPerEnforcement(records: any[], field: string) {
+  // Sum of an amount field (mde_fineamount / mde_waivedoffamount) over the kept record of each warning level
+  sumKeptRecords(groups: any[], field: string) {
     const seen = new Set<string>();
     let total = 0;
-    (records || []).forEach((rec: any) => {
-      const id = rec?.mde_enforcementid;
-      if (!id || seen.has(id)) return;
-      seen.add(id);
-      total += Number(rec?.[field]) || 0;
+    (groups || []).forEach((group: any) => {
+      (group?.keptRecords || []).forEach((rec: any) => {
+        const id = rec?.mde_enforcementid;
+        if (!id || seen.has(id)) return;
+        seen.add(id);
+        total += Number(rec?.[field]) || 0;
+      });
     });
     return total;
   }
@@ -617,32 +640,33 @@ export class EnforcementDetailComponent implements OnInit {
     }
   }
 
-  // 💡 NEW METHOD: Fetch documents for a single enforcement item
+  // Fetch the documents of every enforcement record of this card (its Warning 1/2/3 records)
   fetchEnforcementDocuments(enf: any): void {
     // Clear any old documents immediately to prevent flickering
     enf.fetchedDocuments = [];
 
-    const enforcementId = enf.mde_enforcementid || enf.enforcementId || enf.id;
+    const enforcementIds: string[] = enf.enforcementRefs?.length
+      ? enf.enforcementRefs.map((ref: any) => ref.id)
+      : [enf.mde_enforcementid || enf.enforcementId || enf.id].filter(Boolean);
 
-    if (!enforcementId) {
+    if (!enforcementIds.length) {
       console.warn('Enforcement ID is missing for document fetch.');
       return;
     }
 
-    this.enforcementService.fetchAppealDocuments(enforcementId).pipe(
+    forkJoin(enforcementIds.map((id: string) => this.enforcementService.fetchAppealDocuments(id).pipe(
       switchMap((res: any) => {
         const encrypted = res?.body?.data ?? res?.data ?? null;
         if (!encrypted) return of([]);
         const decrypted = this.commonService.decryptUsingAES256(encrypted);
         return of(Array.isArray(decrypted) ? decrypted : [decrypted]);
       })
-    ).subscribe({
-      next: (documents: any[]) => {
+    ))).subscribe({
+      next: (results: any[][]) => {
         // Add 'isExisting' flag to each document to mark as from backend
-        enf.fetchedDocuments = documents.map(doc => ({
-          ...doc,
-          isExisting: true
-        }));
+        enf.fetchedDocuments = results.reduce((all: any[], documents: any[]) => all.concat(documents), [])
+          .filter(Boolean)
+          .map((doc: any) => ({ ...doc, isExisting: true }));
       },
       error: (err) => {
         console.error('Error fetching enforcement documents', err);
