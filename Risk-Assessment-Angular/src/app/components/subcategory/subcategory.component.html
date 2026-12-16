@@ -149,66 +149,68 @@
 
                 </div>
 
-                <div class="mt-2" style="flex: 1; min-width: 200px;">
-                  <details [ngClass]="isArabic ? 'pull-right' : 'pull-left'"
-                    [attr.open]="ques.showDocuments ? '' : null" (toggle)="onDocumentsToggle($event, ques)">
-                    <summary>
-                      <ng-container *ngIf="!isArabic">Attached Documents</ng-container>
-                      <ng-container *ngIf="isArabic">المستندات المرفقة</ng-container>
-                    </summary>
-                    <ng-container>
-                      <div *ngIf="ques.showDocuments" class="document-list mt-2 ms-4">
-                        <ng-container *ngIf="ques?.files?.length===0">
-                          <p class="text-muted fst-italic">No documents attached.</p>
-                        </ng-container>
-                        <!-- Files list -->
-                        <ul *ngIf="ques.files && ques.files.length > 0" class="file-list">
-                          <li *ngFor="let file of ques.files; let i = index" class="file-list-item file-list-row">
-                            <span class="file-index">{{ i + 1 }}.</span>
-                            <span class="file-name">{{ file.filename }}</span>
+                <!-- Attached Documents: Download for saved files; Modify / Delete only until the assessment is submitted -->
+                <details class="doc-card" [attr.dir]="isArabic ? 'rtl' : 'ltr'"
+                  [attr.open]="ques.showDocuments ? '' : null" (toggle)="onDocumentsToggle($event, ques)">
+                  <summary class="doc-card-title">
+                    <ng-container *ngIf="!isArabic">Attached Documents</ng-container>
+                    <ng-container *ngIf="isArabic">المستندات المرفقة</ng-container>
+                  </summary>
+                  <div *ngIf="ques.showDocuments">
+                    <p *ngIf="ques?.files?.length===0" class="doc-empty">
+                      <ng-container *ngIf="!isArabic">No documents attached.</ng-container>
+                      <ng-container *ngIf="isArabic">لا توجد مستندات مرفقة.</ng-container>
+                    </p>
+                    <ul *ngIf="ques.files && ques.files.length > 0" class="doc-list">
+                      <li *ngFor="let file of ques.files; let i = index" class="doc-row">
+                        <span class="doc-index">{{ i + 1 }}.</span>
+                        <span class="doc-name">{{ file.filename }}</span>
+                        <span class="doc-actions">
+                          <span class="doc-slot">
+                            <img *ngIf="file.isExisting && file.annotationid" src="../../../assets/images/arrow-down.png"
+                              [attr.alt]="isArabic ? 'تنزيل' : 'Download'" [attr.title]="isArabic ? 'تنزيل' : 'Download'"
+                              (click)="download(file.annotationid)" />
+                          </span>
+                          <span class="doc-slot">
+                            <img *ngIf="canShowEditDeleteIcons(file)" src="../../../assets/images/edit.png"
+                              [attr.alt]="isArabic ? 'تعديل' : 'Modify'" [attr.title]="isArabic ? 'تعديل' : 'Modify'"
+                              (click)="triggerFileInputForIndex(i)" />
+                          </span>
+                          <span class="doc-slot">
+                            <img *ngIf="canShowEditDeleteIcons(file)" src="../../../assets/images/delete.png"
+                              [attr.alt]="isArabic ? 'حذف' : 'Delete'" [attr.title]="isArabic ? 'حذف' : 'Delete'"
+                              (click)="deleteFile(i, ques)" />
+                          </span>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </details>
 
-                            <span class="file-actions">
-                              <img src="../../../assets/images/edit.png" class="icon-doc" alt="Edit file"
-                                (click)="triggerFileInputForIndex(i)" *ngIf="canShowEditDeleteIcons(file)" />
-
-                              <img src="../../../assets/images/delete.png" class="icon-doc deleteIcon" alt="Delete file"
-                                *ngIf="canShowEditDeleteIcons(file)" (click)="deleteFile(i, ques)" />
-                              <img src="../../../assets/images/arrow-down.png" class="editIcon download-btn"
-                                alt="Download" (click)="download(file.annotationid)" *ngIf="isResubmit" />
-                            </span>
-                          </li>
-                        </ul>
-                      </div>
-                    </ng-container>
-                  </details>
-                </div>
-                <div class="divider" *ngIf="ques.showCrmDocuments"></div>
-
-                <div class="mt-2" style="flex: 1; min-width: 200px;" *ngIf="ques.crmFiles && ques.crmFiles.length > 0">
-                  <details [ngClass]="isArabic ? 'pull-right' : 'pull-left'"
-                    [attr.open]="ques.showCrmDocuments ? '' : null" (toggle)="onCrmDocumentsToggle($event, ques)">
-                    <summary>
-                      <ng-container *ngIf="!isArabic">Required Documents</ng-container>
-                      <ng-container *ngIf="isArabic">الملفات المطلوبة</ng-container>
-                    </summary>
-                    <ng-container>
-                      <div *ngIf="ques.showCrmDocuments" class="document-list mt-2 ms-4">
-                        <ul *ngIf="ques.crmFiles && ques.crmFiles.length > 0" class="file-list">
-                          <li *ngFor="let file of ques.crmFiles; let i = index" class="file-list-item file-list-row">
-                            <span class="file-index">{{ i + 1 }}.</span>
-                            <span class="file-name">{{ file.filename }}</span>
-
-                            <span class="file-actions">
-                              <img src="../../../assets/images/arrow-down.png" class="editIcon download-btn"
-                                alt="Download" (click)="download(file.annotationid)" />
-                            </span>
-                          </li>
-                        </ul>
-
-                      </div>
-                    </ng-container>
-                  </details>
-                </div>
+                <!-- Required Documents (from CRM): download only -->
+                <details class="doc-card" [attr.dir]="isArabic ? 'rtl' : 'ltr'" *ngIf="ques.crmFiles && ques.crmFiles.length > 0"
+                  [attr.open]="ques.showCrmDocuments ? '' : null" (toggle)="onCrmDocumentsToggle($event, ques)">
+                  <summary class="doc-card-title">
+                    <ng-container *ngIf="!isArabic">Required Documents</ng-container>
+                    <ng-container *ngIf="isArabic">الملفات المطلوبة</ng-container>
+                  </summary>
+                  <div *ngIf="ques.showCrmDocuments">
+                    <ul class="doc-list">
+                      <li *ngFor="let file of ques.crmFiles; let i = index" class="doc-row">
+                        <span class="doc-index">{{ i + 1 }}.</span>
+                        <span class="doc-name">{{ file.filename }}</span>
+                        <span class="doc-actions">
+                          <span class="doc-slot">
+                            <img src="../../../assets/images/arrow-down.png" [attr.alt]="isArabic ? 'تنزيل' : 'Download'"
+                              [attr.title]="isArabic ? 'تنزيل' : 'Download'" (click)="download(file.annotationid)" />
+                          </span>
+                          <span class="doc-slot"></span>
+                          <span class="doc-slot"></span>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </details>
                 <!-- Validation messages -->
                 <span *ngIf="ques.notesRequired && submitted && (!ques.files || ques.files.length === 0)"
                   class="sizeErr" [ngClass]="isArabic ? 'arabicRightAlign' : ''">

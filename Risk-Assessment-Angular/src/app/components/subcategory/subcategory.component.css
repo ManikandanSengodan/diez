@@ -302,7 +302,7 @@ input[type="file"]::-webkit-file-upload-button {
 }
 .flex-row-container {
   display: flex;
-  gap: 10px; /* space between the 3 sections */
+  gap: 1vw; /* space between the file box and the document cards */
   align-items: flex-start; /* align top */
   flex-wrap: wrap; /* wrap on small screens */
 }

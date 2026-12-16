@@ -781,7 +781,7 @@ navigateToLinkedAssessment(event: Event): void {
 
   // Download one file already stored in CRM for this action item
   downloadAttachment(item: any, file: any) {
-    if (!this.isRejected || !file?.isExisting || !file?.annotationId || !item?.actionItemId) return;
+    if (!file?.isExisting || !file?.annotationId || !item?.actionItemId) return;
     const rqstBody = {
       responseguid: item.actionItemId,
       type: 'actionitem',

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { CommonService } from 'src/app/core/services/common.service';
 import { StorageService } from 'src/app/core/services/storage.service';
 import { AppealService } from 'src/app/core/services/appeal.service';
+import { saveBase64AsFile } from 'src/app/shared/utils/file-download.util';
 import { map, Observable, firstValueFrom } from 'rxjs';
 
 @Component({
@@ -722,6 +723,23 @@ onBack(): void {
       reader.readAsDataURL(file);
     });
   }
+  // Download one saved document of this appeal
+  public downloadDocument(document: any, item: any): void {
+    const appealId = item?.raw?.mde_appealid;
+    if (!document?.annotationid || !appealId) return;
+    this.appealService.downloadAppealDocument(appealId, document.annotationid).subscribe({
+      next: (res: any) => {
+        const encrypted = res?.body?.data ?? res?.data ?? null;
+        const decrypted = encrypted ? this.commonService.decryptUsingAES256(encrypted) : null;
+        const found = Array.isArray(decrypted) ? decrypted[0] : decrypted;
+        if (!found?.documentbody || !saveBase64AsFile(found.documentbody, found.mimetype, found.filename || document.filename)) {
+          alert(this.isArabic ? 'تعذّر تنزيل الملف' : 'Unable to download the file');
+        }
+      },
+      error: () => alert(this.isArabic ? 'تعذّر تنزيل الملف' : 'Unable to download the file')
+    });
+  }
+
   public toggleDocuments(): void {
     this.showDocuments = !this.showDocuments;
   }

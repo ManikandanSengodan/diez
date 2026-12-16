@@ -217,35 +217,38 @@
                                     </ng-container>
                                 </div>
 
-                                <!-- Attached files list -->
-                                <ul *ngIf="item.attachedFiles?.length > 0" class="list-unstyled mt-2">
-                                    <li *ngFor="let file of item.attachedFiles; let fi = index"
-                                        class="d-flex align-items-center">
-                                        <span>{{fi + 1}}. </span>
-                                        <span>{{file.name}}</span>
-                                        <!-- Resubmit (rejected) page only: download a file already stored in CRM -->
-                                        <label *ngIf="isRejected && file.isExisting" class="ms-2">
-                                            <img [id]="'notesdownload_' + item.actionItemId + '_' + fi"
-                                                src="../../../assets/images/arrow-down.png" class="notes-icon"
-                                                style="cursor: pointer;" role="button" tabindex="0"
-                                                [attr.alt]="isArabic ? 'تنزيل الملف' : 'Download file'"
-                                                [attr.title]="isArabic ? 'تنزيل الملف' : 'Download file'"
-                                                (click)="downloadAttachment(item, file)"
-                                                (keydown.enter)="downloadAttachment(item, file)" />
-                                        </label>
-                                        <!-- delete only the files selected now (before submit) -->
-                                        <label *ngIf="!file.isExisting && !item?.isSubmitted && isAssessmentActionable" class="ms-2">
-                                            <img [id]="'notesdelete_' + item.actionItemId + '_' + fi"
-                                                src="../../../assets/images/delete.png" class="notes-icon"
-                                                style="cursor: pointer;" role="button" tabindex="0"
-                                                [attr.alt]="isArabic ? 'حذف الملف' : 'Remove file'"
-                                                [attr.title]="isArabic ? 'حذف الملف' : 'Remove file'"
-                                                (click)="removeNewFile(item, fi)"
-                                                (keydown.enter)="removeNewFile(item, fi)" />
-                                        </label>
-                                    </li>
-                                </ul>
-
+                                <!-- Attached files list: Download for files already saved; Delete only for new files before submit -->
+                                <div class="doc-card mt-2" *ngIf="item.attachedFiles?.length > 0" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+                                    <div class="doc-card-title">
+                                        <ng-container *ngIf="!isArabic">Attached Documents</ng-container>
+                                        <ng-container *ngIf="isArabic">المستندات المرفقة</ng-container>
+                                    </div>
+                                    <ul class="doc-list">
+                                        <li *ngFor="let file of item.attachedFiles; let fi = index" class="doc-row">
+                                            <span class="doc-index">{{fi + 1}}.</span>
+                                            <span class="doc-name">{{file.name}}</span>
+                                            <span class="doc-actions">
+                                                <span class="doc-slot">
+                                                    <img *ngIf="file.isExisting && file.annotationId" [id]="'notesdownload_' + item.actionItemId + '_' + fi"
+                                                        src="../../../assets/images/arrow-down.png" role="button" tabindex="0"
+                                                        [attr.alt]="isArabic ? 'تنزيل الملف' : 'Download file'"
+                                                        [attr.title]="isArabic ? 'تنزيل الملف' : 'Download file'"
+                                                        (click)="downloadAttachment(item, file)"
+                                                        (keydown.enter)="downloadAttachment(item, file)" />
+                                                </span>
+                                                <span class="doc-slot">
+                                                    <img *ngIf="!file.isExisting && !item?.isSubmitted && isAssessmentActionable"
+                                                        [id]="'notesdelete_' + item.actionItemId + '_' + fi"
+                                                        src="../../../assets/images/delete.png" role="button" tabindex="0"
+                                                        [attr.alt]="isArabic ? 'حذف الملف' : 'Remove file'"
+                                                        [attr.title]="isArabic ? 'حذف الملف' : 'Remove file'"
+                                                        (click)="removeNewFile(item, fi)"
+                                                        (keydown.enter)="removeNewFile(item, fi)" />
+                                                </span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </section>
                         <section *ngIf="!isHistorical" class="action-item-submit-container"

@@ -54,6 +54,16 @@ enforcementCount$ = this.enforcementCount.asObservable();
       }));
   }
 
+  // Download one saved document (annotation) of an appeal / enforcement
+  downloadAppealDocument(responseguid: string, annotationId: string): Observable<any> {
+    const url = this.commonService.getFullUrl("fetchDocumentList");
+    const encryptedRqstBody = {
+      rqstBody: this.commonService.encryptUsingAES256({ responseguid, annotationId, isDownload: true })
+    };
+    return this._commonHttpService.post(url, encryptedRqstBody, {}, {})
+      .pipe(map((response: any) => response?.body));
+  }
+
   fetchAppealDocuments(data: any): Observable<any> {
         const url = this.commonService.getFullUrl("fetchDocumentList");
          const rqstBody = {

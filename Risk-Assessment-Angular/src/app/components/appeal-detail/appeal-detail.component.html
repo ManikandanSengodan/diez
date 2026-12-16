@@ -156,13 +156,26 @@
               <input id="{{'file-input-' + i}}" type="file" name="{{'files-' + i}}" (change)="onFileChange($event, i)"
                 multiple class="visually-hidden-file-input" />
             </div>
-            <div *ngFor="let f of item.files; let fi = index" class="file-row"
-              [style.text-align]="isArabic ? 'right' : 'left'">
-              <span>{{ fi + 1 }}. {{ f.name }}</span>
-              <label>
-                <img src="../../../assets/images/delete.png" alt="Delete" class="del-icon"
-                  (click)="onDeleteNewFile(i, fi)" />
-              </label>
+            <div *ngIf="item.files?.length > 0" class="doc-card mt-2" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+              <div class="doc-card-title">
+                <ng-container *ngIf="!isArabic">Files to upload</ng-container>
+                <ng-container *ngIf="isArabic">الملفات المراد تحميلها</ng-container>
+              </div>
+              <ul class="doc-list">
+                <li *ngFor="let f of item.files; let fi = index" class="doc-row">
+                  <span class="doc-index">{{ fi + 1 }}.</span>
+                  <span class="doc-name">{{ f.name }}</span>
+                  <span class="doc-actions">
+                    <span class="doc-slot"></span>
+                    <!-- Delete only for new files, until the appeal is submitted -->
+                    <span class="doc-slot">
+                      <img *ngIf="!appealHistorical" src="../../../assets/images/delete.png"
+                        [attr.alt]="isArabic ? 'حذف' : 'Delete'" [attr.title]="isArabic ? 'حذف' : 'Delete'"
+                        (click)="onDeleteNewFile(i, fi)" />
+                    </span>
+                  </span>
+                </li>
+              </ul>
             </div>
             <div class="muted-note" [style.text-align]="isArabic ? 'right' : 'left'">
               {{ item.files?.length ?? 0 }} <ng-container *ngIf="!isArabic">file{{ (item.files?.length ?? 0) === 1 ? ''
@@ -189,12 +202,21 @@
                   </svg>
                 </span>
               </button>
-              <div *ngIf="showDocuments" class="mt-2" [style.text-align]="isArabic ? 'right' : 'left'">
-                <div *ngFor="let document of fetchedDocuments; let i = index" class="d-flex align-items-baseline"
-                  [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
-                  <span class="document-index me-2">{{ i + 1 }}.</span>
-                  <span class="document-name">{{ document.filename }}</span>
-                </div>
+              <div *ngIf="showDocuments" class="doc-card mt-2" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+                <ul class="doc-list">
+                  <li *ngFor="let document of fetchedDocuments; let i = index" class="doc-row">
+                    <span class="doc-index">{{ i + 1 }}.</span>
+                    <span class="doc-name">{{ document.filename }}</span>
+                    <span class="doc-actions">
+                      <span class="doc-slot">
+                        <img *ngIf="document.annotationid" src="../../../assets/images/arrow-down.png"
+                          [attr.alt]="isArabic ? 'تنزيل' : 'Download'" [attr.title]="isArabic ? 'تنزيل' : 'Download'"
+                          (click)="downloadDocument(document, item)" />
+                      </span>
+                      <span class="doc-slot"></span>
+                    </span>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
