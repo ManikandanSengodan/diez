@@ -1,0 +1,67 @@
+:host {
+    display: block;
+}
+
+.comment-history-title {
+    font-family: 'Radikal Medium', sans-serif;
+}
+
+/* One box, comments separated by a divider line, newest first */
+.comment-chat {
+    margin-top: 0.5vw;
+    margin-bottom: 0.8vw;
+    max-height: 18vw;
+    overflow-y: auto;
+    width: 45vw;
+    max-width: 100%;
+    box-sizing: border-box;
+    background-color: #fff;
+    border: 0.05vw solid #d9e4ee;
+    border-radius: 0.6vw;
+    padding: 0.3vw 0.8vw;
+    text-align: start;
+}
+
+.comment-msg {
+    padding: 0.6vw 0;
+    /* very long words or links wrap instead of stretching the box */
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.comment-msg + .comment-msg {
+    border-top: 0.05vw solid #d9e4ee;
+}
+
+.comment-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1vw;
+    margin-bottom: 0.2vw;
+}
+
+.comment-author {
+    font-family: 'Radikal Medium', sans-serif;
+    font-size: max(11px, 0.85vw);
+}
+
+.comment-date {
+    font-family: 'Radikal Light', sans-serif;
+    font-size: max(10px, 0.75vw);
+    color: #6b6b6b;
+    white-space: nowrap;
+}
+
+.comment-text {
+    font-family: 'Radikal Light', sans-serif;
+    font-size: max(12px, 0.9vw);
+    white-space: pre-wrap;
+}
+
+.comment-empty {
+    padding: 0.7vw 0.8vw;
+    font-family: 'Radikal Light', sans-serif;
+    font-size: max(12px, 0.9vw);
+    color: #6b6b6b;
+}

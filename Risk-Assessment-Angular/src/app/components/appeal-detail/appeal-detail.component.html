@@ -228,15 +228,8 @@
 
         <!-- Comment history -->
         <div>
-          <details [ngClass]="isArabic ? 'pull-right' : 'pull-left'" [style.text-align]="isArabic ? 'right' : 'left'">
-            <summary>
-              <ng-container *ngIf="!isArabic">Comment History</ng-container>
-              <ng-container *ngIf="isArabic">سجل التعليقات</ng-container>
-            </summary>
-            <div style="white-space: pre-wrap; font-family: monospace; direction: {{isArabic ? 'rtl' : 'ltr'}};">
-              {{ sanitizeComment(item.commentHistory) }}
-            </div>
-          </details>
+          <app-comment-history [history]="item.commentHistory" [isArabic]="isArabic"
+            [emptyText]="isArabic ? 'لا توجد تعليقات' : 'No comments'"></app-comment-history>
         </div>
 
         <!-- comment textarea -->

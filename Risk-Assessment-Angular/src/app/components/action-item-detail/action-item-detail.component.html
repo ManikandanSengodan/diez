@@ -148,28 +148,7 @@
                         </section>
                         <section class="action-item-footer" [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
                             <div>
-                                <details open class="comment-history" [ngClass]="isArabic ? 'pull-right' : 'pull-left'">
-                                    <summary (click)="$event.preventDefault()">
-                                        <ng-container *ngIf="!isArabic">Comment History</ng-container>
-                                        <ng-container *ngIf="isArabic">سجل التعليقات</ng-container>
-                                    </summary>
-                                    <ng-container *ngIf="item?.commentHistory?.length>0">
-                                        <!-- <ng-container *ngFor="let commentHistory of item?.commentHistory"> -->
-                                        <div class="comment-chat" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
-                                            <div class="comment-msg" *ngFor="let entry of getCommentEntries(item?.commentHistory)">
-                                                <div class="comment-meta" *ngIf="entry.author || entry.date">
-                                                    <span class="comment-author">{{entry.author}}</span>
-                                                    <span class="comment-date">{{entry.date}}</span>
-                                                </div>
-                                                <div class="comment-text">{{entry.text}}</div>
-                                            </div>
-                                        </div>
-                                        <!-- </ng-container> -->
-                                    </ng-container>
-                                    <!-- <p class="mt-0 mb-0 overflow-hidden">Epcot is a theme park at Walt Disney World Resort
-                                    featuring exciting attractions,
-                                    international pavilions, award-winning fireworks and seasonal special events.</p> -->
-                                </details>
+                                <app-comment-history [history]="item?.commentHistory" [isArabic]="isArabic"></app-comment-history>
                             </div>
                             <div [ngClass]="isArabic ? 'mr-auto' : 'ml-auto'">
                                 <!-- <div class="action-item-date" [ngClass]="isArabic ? 'pull-left' : 'pull-right'">

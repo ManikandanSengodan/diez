@@ -278,13 +278,7 @@
             <!-- <ng-container *ngIf="(isView && ques?.commentHistory?.length > 0) || (isChecker && !isView) || isResubmit"> -->
             <ng-container>
               <div class="notes comments mt-4" [ngClass]="isArabic ? 'rightAlign' : ''">
-                <label *ngIf="!isArabic" class="mb-1">Comment History: </label>
-                <label *ngIf="isArabic" class="mb-1" dir="rtl" lang="ar"> سجل التعليقات : </label>
-                <ng-container *ngIf="ques?.commentHistory?.length>0">
-                  <!-- <ng-container *ngFor="let commentHistory of ques?.commentHistory"> -->
-                  <pre class="comments-history">{{sortCommentsByDateDesc(ques?.commentHistory)}}</pre>
-                  <!-- </ng-container> -->
-                </ng-container>
+                <app-comment-history *ngIf="ques?.commentHistory?.length>0" [history]="ques?.commentHistory" [isArabic]="isArabic"></app-comment-history>
                 <label *ngIf="!isArabic" class="mt-3">Comments: </label>
                 <label *ngIf="isArabic" class="mt-3">: التعليقات</label>
                 <textarea class="form-control comment mt-1" [placeholder]="!isArabic ? 'Enter here' : 'أدخل هنا'"

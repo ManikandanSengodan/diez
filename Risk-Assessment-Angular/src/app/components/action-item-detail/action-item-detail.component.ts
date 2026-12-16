@@ -554,35 +554,6 @@ navigateToLinkedAssessment(event: Event): void {
     }
   }
 
-  // commentHistory is one string: "<name> - <d.m.yyyy> : <comment>" entries joined by new lines.
-  // Split it into entries (a line without that prefix is a continuation of the previous comment) so each shows as its own chat message.
-  private commentEntriesCache = new Map<string, { author: string; date: string; text: string }[]>();
-
-  getCommentEntries(historyValue: string | string[] | null | undefined): { author: string; date: string; text: string }[] {
-    // populatepdfMasterData() turns commentHistory into an array of lines after loading, so accept both forms
-    const history = Array.isArray(historyValue) ? historyValue.join('\n') : historyValue;
-    if (!history || typeof history !== 'string') return [];
-    const cached = this.commentEntriesCache.get(history);
-    if (cached) return cached;
-
-    const entries: { author: string; date: string; text: string }[] = [];
-    // Also matches lines added from CRM such as "Inspector- 15.12.2026: reject" (spacing around "-" and ":" varies)
-    const startOfEntry = /^(.*?)\s*-\s*(\d{1,2}[./]\d{1,2}[./]\d{4})\s*:\s*(.*)$/;
-    history.split(/\r?\n/).forEach(line => {
-      const match = startOfEntry.exec(line);
-      if (match) {
-        entries.push({ author: match[1].trim(), date: match[2], text: match[3] });
-      } else if (entries.length) {
-        entries[entries.length - 1].text += '\n' + line;
-      } else if (line.trim()) {
-        entries.push({ author: '', date: '', text: line });
-      }
-    });
-    entries.forEach(e => e.text = e.text.trim());
-    this.commentEntriesCache.set(history, entries);
-    return entries;
-  }
-
   private _buildConversationHistory(actionItem: any): string {
     const currentDate = new Date();
     const dateString = `${currentDate.getDate()}.${currentDate.getMonth() + 1}.${currentDate.getFullYear()}`;
