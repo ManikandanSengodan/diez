@@ -8,6 +8,7 @@ import { StorageService } from 'src/app/core/services/storage.service';
 import { EnforcementService } from 'src/app/core/services/enforcement.service';
 import { ActionPlanService } from 'src/app/core/services/action-plan.service';
 import { GlobalConstants } from 'src/app/shared/constants/global-constants';
+import { saveBase64AsFile } from 'src/app/shared/utils/file-download.util';
 
 @Component({
   selector: 'app-enforcement-detail',
@@ -677,7 +678,8 @@ export class EnforcementDetailComponent implements OnInit {
     ))).subscribe({
       next: (results: any[][]) => {
         // Add 'isExisting' flag to each document to mark as from backend
-        enf.fetchedDocuments = results.reduce((all: any[], documents: any[]) => all.concat(documents), [])
+        enf.fetchedDocuments = results.reduce((all: any[], documents: any[], idx: number) =>
+            all.concat((documents || []).filter(Boolean).map((doc: any) => ({ ...doc, ownerEnforcementId: enforcementIds[idx] }))), [])
           .filter(Boolean)
           .map((doc: any) => ({ ...doc, isExisting: true }));
       },
@@ -687,6 +689,22 @@ export class EnforcementDetailComponent implements OnInit {
       }
     });
   }
+  // Download one saved document of this enforcement
+  downloadDocument(document: any): void {
+    if (!document?.annotationid || !document?.ownerEnforcementId) return;
+    this.enforcementService.downloadAppealDocument(document.ownerEnforcementId, document.annotationid).subscribe({
+      next: (res: any) => {
+        const encrypted = res?.body?.data ?? res?.data ?? null;
+        const decrypted = encrypted ? this.commonService.decryptUsingAES256(encrypted) : null;
+        const found = Array.isArray(decrypted) ? decrypted[0] : decrypted;
+        if (!found?.documentbody || !saveBase64AsFile(found.documentbody, found.mimetype, found.filename || document.filename)) {
+          alert(this.isArabic ? 'تعذّر تنزيل الملف' : 'Unable to download the file');
+        }
+      },
+      error: () => alert(this.isArabic ? 'تعذّر تنزيل الملف' : 'Unable to download the file')
+    });
+  }
+
   // When multiple files selected, append them
   onEnforcementFileSelected(event: any, enforcementIndex: number) {
     const selectedFiles: FileList = event.target.files;

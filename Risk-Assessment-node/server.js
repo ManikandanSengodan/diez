@@ -8964,7 +8964,14 @@ app.post('/fetchDocumentList', async function (req, res, next) {
         }
 
         if (appealFound || enforcementFound) {
-            let annotationUrl = baseUrl + "v9.1/annotations?$filter=_objectid_value eq " + responseguid;
+            // annotationId given = download that one file (same appeal / enforcement ownership checks as above)
+            const annotationId = decryptedRqst.annotationId;
+            const guidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+            if (annotationId && !guidRegex.test(String(annotationId))) {
+                return res.status(400).send({ body: { data: null, error: 'Invalid file id' } });
+            }
+            let annotationUrl = baseUrl + "v9.1/annotations?$filter=_objectid_value eq " + responseguid +
+                (annotationId ? " and annotationid eq " + annotationId : "");
             let annotationConfig = { ...configObj, url: annotationUrl, headers: headersFileUpload };
 
             let annotationRes = await httpntlmGetAsync(annotationConfig);
@@ -8991,10 +8998,10 @@ app.post('/fetchDocumentList', async function (req, res, next) {
                     ownername: ann["_ownerid_value@OData.Community.Display.V1.FormattedValue"],
                     annotationid: ann.annotationid
                 };
-                // if (decryptedRqst.isDownload) {
-                //     fileObj.documentbody = ann.documentbody;
-                //     fileObj.documentbody_binary = ann.documentbody_binary;
-                // }
+                // the file content is only sent when one specific file is requested
+                if (annotationId) {
+                    fileObj.documentbody = ann.documentbody;
+                }
                 return fileObj;
             });
 

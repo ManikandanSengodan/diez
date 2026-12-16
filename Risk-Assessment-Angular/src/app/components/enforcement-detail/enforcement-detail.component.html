@@ -241,23 +241,31 @@
                   [emptyText]="isArabic ? 'لا توجد تعليقات' : 'No comments'"></app-comment-history>
               </div>
               <div class="mt-2">
-                <details [ngClass]="isArabic ? 'pull-right rtl' : 'pull-left'">
-                  <summary (click)="toggleDocuments(enforcement)">
+                <details class="doc-card enforcement-doc-card" [attr.dir]="isArabic ? 'rtl' : 'ltr'" [attr.open]="enforcement.showDocuments ? '' : null">
+                  <summary class="doc-card-title" (click)="toggleDocuments(enforcement)">
                     <ng-container *ngIf="!isArabic">Attached Documents</ng-container>
-                    <ng-container *ngIf="isArabic">
-                      المستندات المرفقة</ng-container>
+                    <ng-container *ngIf="isArabic">المستندات المرفقة</ng-container>
                   </summary>
-                  <ng-container>
-                    <div *ngIf="enforcement.showDocuments" class="document-list mt-2 ms-4">
-                      <ng-container *ngIf="enforcement?.fetchedDocuments?.length===0">
-                        <p class="text-muted fst-italic">No documents attached.</p>
-                      </ng-container>
-                      <ul class="list-unstyled">
-                        <li *ngFor="let document of enforcement.fetchedDocuments; let docIndex = index"><span
-                            class="me-2">{{ docIndex + 1 }}.</span>{{ document.filename }}</li>
-                      </ul>
-                    </div>
-                  </ng-container>
+                  <div *ngIf="enforcement.showDocuments">
+                    <p *ngIf="enforcement?.fetchedDocuments?.length===0" class="doc-empty">
+                      <ng-container *ngIf="!isArabic">No documents attached.</ng-container>
+                      <ng-container *ngIf="isArabic">لا توجد مستندات مرفقة.</ng-container>
+                    </p>
+                    <ul *ngIf="enforcement?.fetchedDocuments?.length > 0" class="doc-list">
+                      <li *ngFor="let document of enforcement.fetchedDocuments; let docIndex = index" class="doc-row">
+                        <span class="doc-index">{{ docIndex + 1 }}.</span>
+                        <span class="doc-name">{{ document.filename }}</span>
+                        <span class="doc-actions">
+                          <span class="doc-slot">
+                            <img *ngIf="document.annotationid" src="../../../assets/images/arrow-down.png"
+                              [attr.alt]="isArabic ? 'تنزيل' : 'Download'" [attr.title]="isArabic ? 'تنزيل' : 'Download'"
+                              (click)="downloadDocument(document)" />
+                          </span>
+                          <span class="doc-slot"></span>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
                 </details>
               </div>
               <!-- buttons to toggle collapses -->
@@ -292,16 +300,27 @@
                       [disabled]="isHistorical || enforcement?.isSubmitted" />
                   </ng-container>
                   <ng-container>
-                    <ul *ngIf="enforcement.attachedFiles?.length > 0" class="list-unstyled">
-                      <li *ngFor="let file of enforcement.attachedFiles; let fi = index" class="me-2">
-                        {{fi+1}}.{{ file.name }}
-                        <!-- Delete icon for new files only -->
-                        <label *ngIf="!isHistorical && !enforcement?.isSubmitted">
-                          <img src="../../../assets/images/delete.png" alt="Delete" class="del-icon"
-                            style="cursor: pointer; margin-left: 10px;" (click)="onDeleteNewFile(i, fi)" />
-                        </label>
-                      </li>
-                    </ul>
+                    <div *ngIf="enforcement.attachedFiles?.length > 0" class="doc-card mt-2" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+                      <div class="doc-card-title">
+                        <ng-container *ngIf="!isArabic">Files to upload</ng-container>
+                        <ng-container *ngIf="isArabic">الملفات المراد تحميلها</ng-container>
+                      </div>
+                      <ul class="doc-list">
+                        <li *ngFor="let file of enforcement.attachedFiles; let fi = index" class="doc-row">
+                          <span class="doc-index">{{ fi + 1 }}.</span>
+                          <span class="doc-name">{{ file.name }}</span>
+                          <span class="doc-actions">
+                            <span class="doc-slot"></span>
+                            <!-- Delete only for new files, until the enforcement is submitted -->
+                            <span class="doc-slot">
+                              <img *ngIf="!isHistorical && !enforcement?.isSubmitted" src="../../../assets/images/delete.png"
+                                [attr.alt]="isArabic ? 'حذف' : 'Delete'" [attr.title]="isArabic ? 'حذف' : 'Delete'"
+                                (click)="onDeleteNewFile(i, fi)" />
+                            </span>
+                          </span>
+                        </li>
+                      </ul>
+                    </div>
                   </ng-container>
 
                 </div>
