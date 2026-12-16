@@ -69,6 +69,16 @@ export class ActionPlanService {
       }));
   }
 
+  // Left menu counts (Pending / Resubmit), calculated on the server with the same rules as the lists
+  public getActionPlanCounts(data: any): Observable<any> {
+    const url = this.commonService.getFullUrl(GlobalConstants.FETCH_ACTION_PLAN_COUNTS);
+    const encryptedRqstBody = {
+      rqstBody: this.commonService.encryptUsingAES256(data)
+    };
+    return this._commonHttpService.post(url, encryptedRqstBody, {}, {})
+      .pipe(map((response: any) => response?.body));
+  }
+
   public getAllActionPlans(data: any): Observable<any> {
     const url = this.commonService.getFullUrl(GlobalConstants.FETCH_ACTION_PLANS);
     let encryptedRqstBody = {

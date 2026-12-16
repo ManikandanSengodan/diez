@@ -46,6 +46,7 @@ export class GlobalConstants {
     public static readonly FETCH_ALL_QUESTIONS = 'fetchAllQuestions';
     public static readonly CHECK_SERVER_STATUS = 'checkServerStatus';
     public static readonly FETCH_ACTION_PLANS = 'fetchActionPlans';
+    public static readonly FETCH_ACTION_PLAN_COUNTS = 'fetchActionPlanCounts';
     public static readonly FETCH_PENDING_ACTION_PLANS = 'fetchPendingActionPlans';
     public static readonly FETCH_REJECTED_ACTION_PLANS = 'fetchRejectedActionPlans';
     public static readonly FETCH_HISTORICAL_ACTION_PLANS = 'fetchHistoricalActionPlans';

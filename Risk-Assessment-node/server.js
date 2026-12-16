@@ -3349,7 +3349,7 @@ app.post('/fetchActionPlans', async function (req, res, next) {
     // let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=mde_Questionaire($select=mde_name),mde_AssessmentUnit($select=name)
     // `;
     const actionPlanExpand = `mde_Questionaire($select=mde_name),mde_AssessmentAccount($select=mde_name,mde_questionairestatus),mde_AssessmentUnit($select=name)`;
-    let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq $        {assessmentUnit}&$expand=${actionPlanExpand}`;
+    let url = `${baseUrl}v9.1/mde_actionplans?$filter=_mde_assessmentunit_value eq ${assessmentUnit}&$expand=${actionPlanExpand}`;
     if (isHistorical || isInProgress || isRejected) {
         if (isInProgress) {
             // Pending list = plans that still have at least one pending action item (by ITEM status),
@@ -3445,6 +3445,55 @@ app.post('/fetchActionPlans', async function (req, res, next) {
         }
     });
 
+});
+
+// Left menu counts: number of plans on the Pending and Resubmit pages.
+// Uses the same rules as /fetchActionPlans (isPending / isRejected) so the menu always matches the lists.
+app.post('/fetchActionPlanCounts', async function (req, res, next) {
+    try {
+        const decryptedRqst = decrypt_value(req?.body?.rqstBody);
+        const assessmentUnit = req.user?.assessmentUnitValue || decryptedRqst?.assessmentUnitGuid;
+        if (!assessmentUnit) {
+            return res.status(400).send({ body: { data: null, error: 'Assessment unit not found' } });
+        }
+
+        const plansUrl = `${baseUrl}v9.1/mde_actionplans?$select=mde_actionplanid,mde_actionplanstatus&$filter=_mde_assessmentunit_value eq ${assessmentUnit}`;
+        const [plansRes, pendingIds, rejectedIds] = await Promise.all([
+            httpntlmGetAsync({ ...configObj, url: plansUrl, headers: headersOdata }),
+            getPlanIdsByActionItemStatus(assessmentUnit, PENDING_ACTION_ITEM_STATUS_CODES),
+            getPlanIdsByActionItemStatus(assessmentUnit, [REJECTED_ACTION_ITEM_STATUS_CODE])
+        ]);
+
+        if (plansRes?.statusCode !== 200) {
+            return res.status(500).send({ body: { data: null, error: 'Server Error' } });
+        }
+        const plans = JSON.parse(plansRes.body)?.value || [];
+        const planId = (plan) => String(plan?.mde_actionplanid || '').toLowerCase();
+
+        // Pending: plans with at least one pending item. If that lookup failed, fall back to the plan status (same as the list).
+        const pendingPlanStatusCodes = ACTION_PLAN_STATUSES
+            .filter(item => ["Pending", "In Progress", "Warning 1", "Warning 2", "Warning 3", "Suspension", "strike off"].includes(item.name))
+            .map(item => Number(item.value));
+        const pendingCount = pendingIds
+            ? plans.filter(plan => pendingIds.has(planId(plan))).length
+            : plans.filter(plan => pendingPlanStatusCodes.includes(Number(plan?.mde_actionplanstatus))).length;
+
+        // Resubmit: plans that are returned themselves, or have at least one item returned by the inspector.
+        const rejectedCount = plans.filter(plan =>
+            Number(plan?.mde_actionplanstatus) === REJECTED_ACTION_PLAN_STATUS_CODE ||
+            (rejectedIds && rejectedIds.has(planId(plan)))
+        ).length;
+
+        return res.status(200).send({
+            body: {
+                data: encrypt_value({ pendingCount, rejectedCount }),
+                error: null
+            }
+        });
+    } catch (err) {
+        console.error('fetchActionPlanCounts failed', err);
+        return res.status(500).send({ body: { data: null, error: 'Server Error' } });
+    }
 });
 
 app.post('/fetchActionItems', function (req, res, next) {
