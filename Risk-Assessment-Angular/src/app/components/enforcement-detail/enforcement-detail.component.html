@@ -129,7 +129,7 @@
                       <ng-container *ngIf="!isArabic">Status:</ng-container>
                       <ng-container *ngIf="isArabic">الحالة:</ng-container>
                     </span>
-                    <span class="detail-value font-radikal-light">{{ getEnforcementStatusText(enforcement.mde_enforcementstatus) }}</span>
+                    <span class="detail-value font-radikal-light">{{ getActionItemBasedStatus(enforcement) }}</span>
                   </div>
                 </div>
 
@@ -208,7 +208,7 @@
                     <ng-container *ngIf="w.level === 3">{{ isArabic ? 'الشطب' : 'Strike Off' }}</ng-container>
                   </div>
                   <div class="warning-line">
-                    <b>{{ isArabic ? 'حالة المعالجة:' : 'Remediation Status:' }}</b>
+                    <b>{{ isArabic ? 'حالة الفاتورة:' : 'Invoice Status:' }}</b>
                     {{ w.remediationStatus }}
                   </div>
                   <div class="warning-line">
