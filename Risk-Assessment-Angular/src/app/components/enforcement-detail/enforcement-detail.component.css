@@ -505,45 +505,58 @@ a.resolve-btn {
     text-align: right;
 }
 
-/* Action item rows: numeral, name, and a Resolve button on the same line */
+/* Action item rows: numeral, name, and the Resolve button right after the name */
 .action-items-list .action-item-row {
     align-items: center;
-    padding: 0.4rem 0;
+    gap: 0.9rem;
+    padding: 0.55rem 0;
     border-bottom: 1px solid #e3e8ef;
 }
 .action-items-list .action-item-row:last-of-type {
     border-bottom: none;
 }
 .action-items-list .action-item-row .action-item-title {
-    flex: 1 1 auto;
+    /* size to the text, so the button follows the name instead of sitting at the far edge */
+    flex: 0 1 auto;
     min-height: 0;
 }
 .resolve-action-btn {
     flex: 0 0 auto;
-    margin-inline-start: auto;
-    padding: 0.3rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 6.5rem;
+    height: 2.1rem;
+    /* Radikal sits slightly high in its line box, so a little more space on top centres the text */
+    padding: 0.3rem 1.2rem 0.15rem;
     border: 1px solid #000C5A;
-    border-radius: 0.3rem;
-    background-color: #fff;
-    color: #000C5A;
-    font-family: 'Radikal Medium', sans-serif;
-    font-size: 0.85vw;
-    line-height: 1.2;
-    cursor: pointer;
-}
-.resolve-action-btn:hover,
-.resolve-action-btn:focus-visible {
+    border-radius: 0.35rem;
     background-color: #000C5A;
     color: #fff;
+    font-family: 'Radikal Medium', sans-serif;
+    font-size: max(12px, 0.9vw);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.resolve-action-btn:hover {
+    background-color: #fff;
+    color: #000C5A;
+}
+.resolve-action-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(90, 196, 184, 0.6);
 }
 .show-more-btn {
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
     padding: 0;
     border: none;
     background: none;
     color: #000C5A;
     font-family: 'Radikal Medium', sans-serif;
-    font-size: 0.85vw;
+    font-size: max(12px, 0.9vw);
     text-decoration: underline;
     cursor: pointer;
 }
