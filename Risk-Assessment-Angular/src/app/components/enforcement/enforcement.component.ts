@@ -45,13 +45,21 @@ export class EnforcementComponent implements OnInit {
       
     }
    
-    this.enforcementService.enforcementCount$.subscribe(count => {
-      if(count){
-        this.enforcementCount = count;
-      }else{
-        this.enforcementCount = this.storageService.getSessionStorageData('enforcementCount');;
-      }
-    });
+    this.loadEnforcementCount();
+  }
+
+  // Same count as the header "Enforcement" tab: enforcements grouped by violation clause (Warning 1/2/3 count once),
+  // added up over every assessment of the company.
+  loadEnforcementCount() {
+    const rqstBody = { assessmentUnitGuid: this.userData?.assessmentUnitValue };
+    this.enforcementService.fetchHeaderEnforcementCount(rqstBody).subscribe(
+      (res: any) => {
+        if (!res?.data) return;
+        const decrypted = this.commonService.decryptUsingAES256(res.data);
+        this.enforcementCount = Number(decrypted?.count) || 0;
+      },
+      (error: any) => console.error('Error fetching enforcement count', error)
+    );
   }
 
     subscribeToEmitter(componentRef: any) {
