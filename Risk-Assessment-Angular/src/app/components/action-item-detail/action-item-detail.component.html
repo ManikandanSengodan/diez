@@ -169,14 +169,14 @@
                             </div>
                         </section>
                         <!-- <section [attr.id]="'commentHistory-'+item.actionItemId" class="collapse">{{item.commentHistory}}</section> -->
-                        <!-- Comment box and attachments: always visible (not on the historical page) -->
-                        <section *ngIf="!isHistorical" class="action-item-interaction mt-1"
+                        <!-- Comment box and attachments: always visible. The historical page is read-only: only the saved files (Download) show -->
+                        <section *ngIf="!isHistorical || item.attachedFiles?.length > 0" class="action-item-interaction mt-1"
                             [attr.dir]="isArabic ? 'rtl' : 'ltr'">
-                            <label class="action-item-field-label" [attr.for]="'commentsbox_'+item.actionItemId">
+                            <label *ngIf="!isHistorical" class="action-item-field-label" [attr.for]="'commentsbox_'+item.actionItemId">
                                 <ng-container *ngIf="!isArabic">Comment</ng-container>
                                 <ng-container *ngIf="isArabic">تعليق</ng-container>
                             </label>
-                            <textarea commentsbox class="form-control comment action-item-comment-box"
+                            <textarea *ngIf="!isHistorical" commentsbox class="form-control comment action-item-comment-box"
                                 [placeholder]="!isArabic ? 'Enter here' : 'أدخل هنا'"
                                 [attr.id]="'commentsbox_'+item.actionItemId" name="'commentsName_'+item.actionItemId"
                                 [value]="(item?.comments == 'undefined' || item?.comments == undefined || item?.comments == 'null' 
@@ -187,22 +187,22 @@
                             <!-- File attachment section -->
                             <div [attr.id]="'attachmentsection_' + item.actionItemId">
 
-                                <span class="action-item-field-label attachments-label">
+                                <span *ngIf="!isHistorical" class="action-item-field-label attachments-label">
                                     <ng-container *ngIf="!isArabic">Attachments</ng-container>
                                     <ng-container *ngIf="isArabic">المرفقات</ng-container>
                                 </span>
 
                                 <!-- File upload input - always visible unless submitted -->
-                                <input notesupload [attr.id]="'notesupload_' + item.actionItemId" type="file" multiple
+                                <input *ngIf="!isHistorical" notesupload [attr.id]="'notesupload_' + item.actionItemId" type="file" multiple
                                     accept=".pdf,.jpeg"
                                     [disabled]="item?.isSubmitted || !isAssessmentActionable" (change)="onFileSelected($event, item)" />
 
                                 <!-- Upload rules, and the error shown when a selected file is not allowed -->
-                                <div class="file-hint" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+                                <div *ngIf="!isHistorical" class="file-hint" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
                                     <ng-container *ngIf="!isArabic">* You can upload up to 10 files in .PDF or .JPEG format, with a combined maximum size of 20 MB.</ng-container>
                                     <ng-container *ngIf="isArabic">* يمكنك تحميل ما يصل إلى 10 ملفات بصيغة PDF. أو JPEG. على ألا يتجاوز الحجم الإجمالي لجميع الملفات 20 ميجابايت.</ng-container>
                                 </div>
-                                <div *ngIf="item?.fileError" class="file-error" [attr.dir]="isArabic ? 'rtl' : 'ltr'" role="alert">
+                                <div *ngIf="!isHistorical && item?.fileError" class="file-error" [attr.dir]="isArabic ? 'rtl' : 'ltr'" role="alert">
                                     <ng-container *ngIf="!isArabic">
                                         <ng-container *ngIf="item.fileError === 'type'">Not allowed to upload: {{item.fileErrorNames}}. Only PDF and JPEG files are allowed.</ng-container>
                                         <ng-container *ngIf="item.fileError === 'size'">File size exceeded 20 MB: {{item.fileErrorNames}}.</ng-container>
