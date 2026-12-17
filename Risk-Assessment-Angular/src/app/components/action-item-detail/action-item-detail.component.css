@@ -281,3 +281,16 @@ table.customTable {
     border-collapse: separate;
     border-spacing: 0 1.2vw;
 }
+
+/* Attached Documents (left, same width as the Comment History card) and Required Documents on its right */
+.doc-cards-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1vw;
+}
+.doc-cards-row .doc-card-side {
+    flex: 1 1 16vw;
+    width: auto;
+    min-width: 16vw;
+}

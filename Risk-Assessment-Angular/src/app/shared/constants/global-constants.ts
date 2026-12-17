@@ -93,6 +93,9 @@ export class GlobalConstants {
     };
 
     // Action ITEM status codes (mde_actionitem.mde_actionitemstatus). They differ from the action PLAN status codes below.
+    // Owners of files uploaded by the client through the portal ("Attached Documents"); files of any other owner are "Required Documents"
+    public static CLIENT_FILE_OWNERS = ['AML CRMINT', 'AML CRM PROD'];
+
     public static ACTION_ITEM_STATUS_CODES = {
         UNDER_REVIEW: 755020002,
         RETURNED_BY_INSPECTOR: 755020003
