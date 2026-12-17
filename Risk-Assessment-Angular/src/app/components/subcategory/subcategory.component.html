@@ -283,7 +283,7 @@
                 <app-comment-history *ngIf="ques?.commentHistory?.length>0" [history]="ques?.commentHistory" [isArabic]="isArabic"></app-comment-history>
                 <label *ngIf="!isArabic" class="mt-3">Comments: </label>
                 <label *ngIf="isArabic" class="mt-3">: التعليقات</label>
-                <textarea class="form-control comment mt-1" [placeholder]="!isArabic ? 'Enter here' : 'أدخل هنا'"
+                <textarea class="form-control comment doc-width-box mt-1" [placeholder]="!isArabic ? 'Enter here' : 'أدخل هنا'"
                   [id]="'comments_'+idx" name="'commentsName_'+idx" (change)="commentsChange($event)"
                   (keydown)="commentEnter();" [value]="(ques?.comments == 'undefined' || ques?.comments == undefined || ques?.comments == 'null' 
                 || ques?.comments == null) ? '' : ques?.comments" [ngClass]="isArabic ? 'rightAlign' : ''"

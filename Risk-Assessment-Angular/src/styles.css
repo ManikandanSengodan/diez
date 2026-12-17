@@ -1241,9 +1241,19 @@ input[type="file"] {
 }
 
 /* ===== Document lists (Attached / Required documents): one look on every page ===== */
+/* Comment History, comment box and the document cards all use this width */
+:root {
+   --doc-card-width: 45vw;
+}
+.doc-width-box {
+   width: var(--doc-card-width) !important;
+   max-width: 100%;
+}
 .doc-card {
-   flex: 1 1 22vw;
-   min-width: 20vw;
+   flex: 0 1 var(--doc-card-width);
+   width: var(--doc-card-width);
+   max-width: 100%;
+   min-width: 0;
    background-color: #fff;
    border: 0.05vw solid #d9e4ee;
    border-radius: 0.6vw;
