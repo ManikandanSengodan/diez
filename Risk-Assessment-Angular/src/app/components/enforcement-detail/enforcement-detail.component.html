@@ -291,7 +291,7 @@
                   (input)="onEnforcementCommentChange($event, i)" (keyup)="onEnforcementKeyup($event, i)"
                   [disabled]="isHistorical || enforcement?.isSubmitted">{{ enforcement?.comments || '' }}</textarea>
 
-                <div [attr.id]="'attachmentsection_'+i" class="collapse mw-50p">
+                <div [attr.id]="'attachmentsection_'+i" class="collapse enforcement-attachments">
 
                   <!-- Main file input (multiple selection enabled) -->
                   <ng-container>
