@@ -716,8 +716,8 @@ navigateToLinkedAssessment(event: Event): void {
 
 
   // When files are selected or replaced
-  // Same rules as the assessment upload: .pdf / .jpeg only, up to 10 new files, 20 MB per file and 20 MB combined
-  private readonly ALLOWED_FILE_EXTENSIONS = ['pdf', 'jpeg'];
+  // Same rules as the assessment upload (.jpg is also accepted here): .pdf / .jpeg / .jpg only, up to 10 new files, 20 MB per file and 20 MB combined
+  private readonly ALLOWED_FILE_EXTENSIONS = ['pdf', 'jpeg', 'jpg'];
   private readonly MAX_NEW_FILES = 10;
   private readonly MAX_FILE_SIZE = 20 * 1024 * 1024;
 
