@@ -525,9 +525,14 @@ a.resolve-btn {
 .action-items-list .action-item-row .action-item-title.action-item-title-ar {
     text-align: right;
 }
+.resolve-slot {
+    flex: 0 0 7.5rem;
+    display: flex;
+    justify-content: flex-end;
+    align-self: center;
+}
 .resolve-action-btn {
     flex: 0 0 auto;
-    margin-inline-start: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;

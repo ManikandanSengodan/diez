@@ -145,12 +145,15 @@
                       <span class="font-radikal-light" *ngIf="!isArabic">{{ actionItem?.mde_name }}</span>
                       <span class="font-radikal-light" *ngIf="isArabic">{{ actionItem?.mde_actionitemarabicname || actionItem?.mde_name }}</span>
                     </div>
-                    <button type="button" class="resolve-action-btn" *ngIf="canResolveActionItem(actionItem)"
-                      (click)="openActionItem(enforcement, $event, actionItem)"
-                      [attr.title]="isArabic ? 'انقر هنا للمعالجة في بنود الإجراءات' : 'Click here to resolve in Action Items'">
-                      <ng-container *ngIf="!isArabic">Resolve</ng-container>
-                      <ng-container *ngIf="isArabic">معالجة</ng-container>
-                    </button>
+                    <!-- fixed-width button column, kept even when there is no button, so every name has the same width -->
+                    <div class="resolve-slot">
+                      <button type="button" class="resolve-action-btn" *ngIf="canResolveActionItem(actionItem)"
+                        (click)="openActionItem(enforcement, $event, actionItem)"
+                        [attr.title]="isArabic ? 'انقر هنا للمعالجة في بنود الإجراءات' : 'Click here to resolve in Action Items'">
+                        <ng-container *ngIf="!isArabic">Resolve</ng-container>
+                        <ng-container *ngIf="isArabic">معالجة</ng-container>
+                      </button>
+                    </div>
                   </div>
 
                   <!-- Long lists: first 5 are shown, the rest sit behind a toggle -->
