@@ -275,3 +275,9 @@ input[type="file"]::-webkit-file-upload-button {
     padding-right: 3.5vw;
     padding-left: 14vw;
 }
+
+/* Space between the action item cards (each card is a table row) */
+table.customTable {
+    border-collapse: separate;
+    border-spacing: 0 1.2vw;
+}
