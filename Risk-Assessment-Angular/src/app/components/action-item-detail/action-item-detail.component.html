@@ -257,7 +257,7 @@
                                     </ul>
                                 </div>
                                 <!-- Required Documents (files of other owners, e.g. the inspector): download only -->
-                                <div class="doc-card doc-card-side" *ngIf="item.requiredFiles?.length > 0" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+                                <div class="doc-card" *ngIf="item.requiredFiles?.length > 0" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
                                     <div class="doc-card-title">
                                         <ng-container *ngIf="!isArabic">Required Documents</ng-container>
                                         <ng-container *ngIf="isArabic">الملفات المطلوبة</ng-container>
