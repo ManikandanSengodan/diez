@@ -261,7 +261,6 @@
                               [attr.alt]="isArabic ? 'تنزيل' : 'Download'" [attr.title]="isArabic ? 'تنزيل' : 'Download'"
                               (click)="downloadDocument(document)" />
                           </span>
-                          <span class="doc-slot"></span>
                         </span>
                       </li>
                     </ul>
@@ -287,7 +286,7 @@
               <section class="action-item-interaction mt-1" [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
 
                 <!-- comment textarea (collapsed) -->
-                <textarea class="form-control comment w-70 collapse"
+                <textarea class="form-control comment w-70 doc-width-box collapse"
                   [placeholder]="!isArabic ? 'Enter here' : 'أدخل هنا'" [attr.id]="'commentsbox_'+i"
                   (input)="onEnforcementCommentChange($event, i)" (keyup)="onEnforcementKeyup($event, i)"
                   [disabled]="isHistorical || enforcement?.isSubmitted">{{ enforcement?.comments || '' }}</textarea>
@@ -310,7 +309,6 @@
                           <span class="doc-index">{{ fi + 1 }}.</span>
                           <span class="doc-name">{{ file.name }}</span>
                           <span class="doc-actions">
-                            <span class="doc-slot"></span>
                             <!-- Delete only for new files, until the enforcement is submitted -->
                             <span class="doc-slot">
                               <img *ngIf="!isHistorical && !enforcement?.isSubmitted" src="../../../assets/images/delete.png"

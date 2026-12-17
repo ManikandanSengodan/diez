@@ -166,7 +166,6 @@
                   <span class="doc-index">{{ fi + 1 }}.</span>
                   <span class="doc-name">{{ f.name }}</span>
                   <span class="doc-actions">
-                    <span class="doc-slot"></span>
                     <!-- Delete only for new files, until the appeal is submitted -->
                     <span class="doc-slot">
                       <img *ngIf="!appealHistorical" src="../../../assets/images/delete.png"
@@ -213,7 +212,6 @@
                           [attr.alt]="isArabic ? 'تنزيل' : 'Download'" [attr.title]="isArabic ? 'تنزيل' : 'Download'"
                           (click)="downloadDocument(document, item)" />
                       </span>
-                      <span class="doc-slot"></span>
                     </span>
                   </li>
                 </ul>
@@ -255,7 +253,7 @@
         </div>
 
         <!-- comment textarea -->
-        <textarea class="form-control comment w-70 collapse" [placeholder]="!isArabic ? 'Enter here' : 'أدخل هنا'"
+        <textarea class="form-control comment w-70 doc-width-box collapse" [placeholder]="!isArabic ? 'Enter here' : 'أدخل هنا'"
           [attr.id]="'commentsbox_'+i" (input)="onCommentChange($event, i)" (keyup)="onKeyup($event, i)"
           [disabled]="appealHistorical" [style.text-align]="isArabic ? 'right' : 'left'"
           dir="{{ isArabic ? 'rtl' : 'ltr' }}">{{ item?.comments || '' }}</textarea>

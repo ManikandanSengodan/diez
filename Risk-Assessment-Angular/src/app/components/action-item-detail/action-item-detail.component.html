@@ -130,6 +130,8 @@
                                 </div>
                             </div>
                         </section>
+                        <!-- Description and Question start at the same x as the action item name (right after the number circle) -->
+                        <div class="action-item-details" [ngClass]="isArabic ? 'action-item-details-ar' : 'action-item-details-en'">
                         <section [ngClass]="isArabic ? 'pull-right' : 'pull-left'">
                             <ng-container *ngIf="!isArabic">
                                 Description: <span class="font-radikal-light">{{item.actionItemDescription }}</span>
@@ -146,6 +148,7 @@
                                 {{item.actionItemQuestionArabic }}<b>:سؤال</b>
                             </ng-container>
                         </section>
+                        </div>
                         <section class="action-item-footer" [ngClass]="isArabic ? 'flex-row-reverse' : 'flex-row'">
                             <div>
                                 <app-comment-history [history]="item?.commentHistory" [isArabic]="isArabic"></app-comment-history>
@@ -228,6 +231,7 @@
                                             <span class="doc-index">{{fi + 1}}.</span>
                                             <span class="doc-name">{{file.name}}</span>
                                             <span class="doc-actions">
+                                                <!-- one icon column: Download for a saved file, Delete for a new file (before submit) -->
                                                 <span class="doc-slot">
                                                     <img *ngIf="file.isExisting && file.annotationId" [id]="'notesdownload_' + item.actionItemId + '_' + fi"
                                                         src="../../../assets/images/arrow-down.png" role="button" tabindex="0"
@@ -235,8 +239,6 @@
                                                         [attr.title]="isArabic ? 'تنزيل الملف' : 'Download file'"
                                                         (click)="downloadAttachment(item, file)"
                                                         (keydown.enter)="downloadAttachment(item, file)" />
-                                                </span>
-                                                <span class="doc-slot">
                                                     <img *ngIf="!file.isExisting && !item?.isSubmitted && isAssessmentActionable"
                                                         [id]="'notesdelete_' + item.actionItemId + '_' + fi"
                                                         src="../../../assets/images/delete.png" role="button" tabindex="0"

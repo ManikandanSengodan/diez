@@ -12,7 +12,7 @@
     margin-bottom: 0.8vw;
     max-height: 18vw;
     overflow-y: auto;
-    width: 45vw;
+    width: var(--doc-card-width, 45vw);
     max-width: 100%;
     box-sizing: border-box;
     background-color: #fff;

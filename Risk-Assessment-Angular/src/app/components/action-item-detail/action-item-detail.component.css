@@ -185,7 +185,8 @@
 }
 
 .action-item-comment-box {
-    width: 100%;
+    width: var(--doc-card-width, 45vw);
+    max-width: 100%;
     min-height: 5vw;
     resize: vertical;
 }
@@ -262,4 +263,15 @@ input[type="file"]::-webkit-file-upload-button {
     font-size: 0.9vw;
     color: #df1831;
     overflow-wrap: anywhere;
+}
+
+/* Description / Question line up with the action item name: indent = number circle + the name's own padding,
+   and stop before the Clause Number column on the other side */
+.action-item-details-en {
+    padding-left: 3vw;
+    padding-right: 14vw;
+}
+.action-item-details-ar {
+    padding-right: 3.5vw;
+    padding-left: 14vw;
 }
