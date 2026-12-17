@@ -104,7 +104,7 @@
                       <ng-container *ngIf="isArabic">{{ enforcement.mde_Violation?.mde_arabicviolation || enforcement.mde_Violation?.mde_name || '-' }}</ng-container>
                     </span>
                   </div>
-                  <div class="detail-row">
+                  <!-- <div class="detail-row">
                     <span class="detail-label">
                       <ng-container *ngIf="!isArabic">Article:</ng-container>
                       <ng-container *ngIf="isArabic">شرط:</ng-container>
@@ -113,7 +113,7 @@
                       <ng-container *ngIf="!isArabic">{{ enforcement.mde_Violation?.mde_clauses || '-' }}</ng-container>
                       <ng-container *ngIf="isArabic">{{ enforcement.mde_Violation?.mde_clauseinarabic || enforcement.mde_Violation?.mde_clauses || '-' }}</ng-container>
                     </span>
-                  </div>
+                  </div> -->
                   <div class="detail-row">
                     <span class="detail-label">
                       <ng-container *ngIf="!isArabic">Legal Reference:</ng-container>
@@ -211,10 +211,6 @@
                     <ng-container *ngIf="w.level === 3">{{ isArabic ? 'الشطب' : 'Strike Off' }}</ng-container>
                   </div>
                   <div class="warning-line">
-                    <b>{{ isArabic ? 'حالة الفاتورة:' : 'Invoice Status:' }}</b>
-                    {{ w.remediationStatus }}
-                  </div>
-                  <div class="warning-line">
                     <b>{{ isArabic ? 'الموعد النهائي للتظلّم:' : 'Appeal deadline:' }}</b>
                     <ng-container *ngIf="!w.appealApplicable">{{ isArabic ? 'غير منطبق' : 'Not applicable' }}</ng-container>
                     <ng-container *ngIf="w.appealApplicable">{{ w.appealDeadline ? (w.appealDeadline | date:'dd/MM/yyyy') : (isArabic ? '30 يوماً من تاريخ الإصدار' : '30 Days from Issuance Date') }}</ng-container>
@@ -223,7 +219,10 @@
                     <b>{{ isArabic ? 'الإجراء التالي:' : 'Next Action:' }}</b>
                     {{ isArabic ? w.nextActionAr : w.nextActionEn }}
                   </div>
-
+                  <div class="warning-line">
+                    <b>{{ isArabic ? 'حالة الفاتورة:' : 'Invoice Status:' }}</b>
+                    {{ w.remediationStatus }}
+                  </div>
                   <div class="warning-note">
                     <b>{{ isArabic ? 'ملاحظة:' : 'NOTE:' }}</b>
                     <ng-container *ngIf="!isArabic">
