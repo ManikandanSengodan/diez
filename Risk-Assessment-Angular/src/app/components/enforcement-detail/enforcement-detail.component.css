@@ -516,12 +516,18 @@ a.resolve-btn {
     border-bottom: none;
 }
 .action-items-list .action-item-row .action-item-title {
-    /* size to the text, so the button follows the name instead of sitting at the far edge */
-    flex: 0 1 auto;
+    /* the name takes the free space and stays on the left (also when it wraps); the button stays on the right */
+    flex: 1 1 auto;
     min-height: 0;
+    justify-content: flex-start;
+    text-align: left;
+}
+.action-items-list .action-item-row .action-item-title.action-item-title-ar {
+    text-align: right;
 }
 .resolve-action-btn {
     flex: 0 0 auto;
+    margin-inline-start: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -559,4 +565,12 @@ a.resolve-btn {
     font-size: max(12px, 0.9vw);
     text-decoration: underline;
     cursor: pointer;
+}
+
+/* On this page the comment history, comment box and document cards use the full card width */
+.enforcement-full-width {
+    --doc-card-width: 100%;
+}
+.enforcement-attachments {
+    width: 100%;
 }
