@@ -7288,7 +7288,10 @@ app.post('/fetchUploadedFiles', async function (req, res, next) {
         }
 
         //let url = baseUrl + `v9.1/annotations?$select=filename,_objectid_value&$filter=Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='objectid'&@p2=[${quotedGuidsForFilter.join(',')}]`;
-        let url = baseUrl + `v9.1/annotations?$select=filename,annotationid,_objectid_value&$filter=Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='objectid'&@p2=[${quotedGuidsForFilter.join(',')}]`;
+        //let url = baseUrl + `v9.1/annotations?$select=filename,annotationid,_objectid_value&$filter=Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='objectid'&@p2=[${quotedGuidsForFilter.join(',')}]`;
+        // _ownerid_value is selected so CRM returns the owner's name as a formatted value (Prefer header of headersFileUpload), like /fetchUploadedFile does
+        let url = baseUrl + `v9.1/annotations?$select=filename,annotationid,_objectid_value,_ownerid_value&$filter=Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&@p1='objectid'&@p2=[${quotedGuidsForFilter.join(',')}]`;
+
 
         let config = { ...configObj, url: url, headers: headersFileUpload };
 
@@ -7304,9 +7307,12 @@ app.post('/fetchUploadedFiles', async function (req, res, next) {
                 filename: item.filename,
                 annotationid: item.annotationid,
                 responseguid: item._objectid_value,
+                ownername: item["_ownerid_value@OData.Community.Display.V1.FormattedValue"] || ''
             }));
 
-            //   console.log('Prepared response data:', respData);
+            // TEMPORARY (remove after checking): which owners CRM returns for the action item files
+            console.log('[TEMP fetchUploadedFiles owners]', JSON.stringify(
+                (respData || []).reduce((acc, f) => { acc[f.ownername || '(no owner)'] = (acc[f.ownername || '(no owner)'] || 0) + 1; return acc; }, {})));
 
             return res.status(200).send({
                 body: { data: encrypt_value(respData), error: null }
