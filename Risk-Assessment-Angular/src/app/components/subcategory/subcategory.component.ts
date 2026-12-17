@@ -112,7 +112,7 @@ export class SubcategoryComponent implements OnInit {
   }> = [];
   crmFileNames: string[] = [];
   fileDataBase64: string[] = [];
-  allowedOwners = ['AML CRMINT', 'AML CRM PROD'];
+  allowedOwners = GlobalConstants.CLIENT_FILE_OWNERS;
 
   @ViewChild('fileInputElem') fileInputElem!: ElementRef<HTMLInputElement>;
   @ViewChildren('fileInputPerFile') fileInputs!: QueryList<ElementRef<HTMLInputElement>>;

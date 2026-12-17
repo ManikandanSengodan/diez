@@ -173,7 +173,7 @@
                         </section>
                         <!-- <section [attr.id]="'commentHistory-'+item.actionItemId" class="collapse">{{item.commentHistory}}</section> -->
                         <!-- Comment box and attachments: always visible. The historical page is read-only: only the saved files (Download) show -->
-                        <section *ngIf="!isHistorical || item.attachedFiles?.length > 0" class="action-item-interaction mt-1"
+                        <section *ngIf="!isHistorical || item.attachedFiles?.length > 0 || item.requiredFiles?.length > 0" class="action-item-interaction mt-1"
                             [attr.dir]="isArabic ? 'rtl' : 'ltr'">
                             <label *ngIf="!isHistorical" class="action-item-field-label" [attr.for]="'commentsbox_'+item.actionItemId">
                                 <ng-container *ngIf="!isArabic">Comment</ng-container>
@@ -221,12 +221,17 @@
                                 </div>
 
                                 <!-- Attached files list: Download for files already saved; Delete only for new files before submit -->
-                                <div class="doc-card mt-2" *ngIf="item.attachedFiles?.length > 0" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+                                <div class="doc-cards-row mt-2">
+                                <div class="doc-card" *ngIf="item.attachedFiles?.length > 0 || item.requiredFiles?.length > 0" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
                                     <div class="doc-card-title">
                                         <ng-container *ngIf="!isArabic">Attached Documents</ng-container>
                                         <ng-container *ngIf="isArabic">المستندات المرفقة</ng-container>
                                     </div>
-                                    <ul class="doc-list">
+                                    <p *ngIf="!(item.attachedFiles?.length > 0)" class="doc-empty">
+                                        <ng-container *ngIf="!isArabic">No documents attached.</ng-container>
+                                        <ng-container *ngIf="isArabic">لا توجد مستندات مرفقة.</ng-container>
+                                    </p>
+                                    <ul class="doc-list" *ngIf="item.attachedFiles?.length > 0">
                                         <li *ngFor="let file of item.attachedFiles; let fi = index" class="doc-row">
                                             <span class="doc-index">{{fi + 1}}.</span>
                                             <span class="doc-name">{{file.name}}</span>
@@ -250,6 +255,29 @@
                                             </span>
                                         </li>
                                     </ul>
+                                </div>
+                                <!-- Required Documents (files of other owners, e.g. the inspector): download only -->
+                                <div class="doc-card doc-card-side" *ngIf="item.requiredFiles?.length > 0" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+                                    <div class="doc-card-title">
+                                        <ng-container *ngIf="!isArabic">Required Documents</ng-container>
+                                        <ng-container *ngIf="isArabic">الملفات المطلوبة</ng-container>
+                                    </div>
+                                    <ul class="doc-list">
+                                        <li *ngFor="let file of item.requiredFiles; let ri = index" class="doc-row">
+                                            <span class="doc-index">{{ri + 1}}.</span>
+                                            <span class="doc-name">{{file.name}}</span>
+                                            <span class="doc-actions">
+                                                <span class="doc-slot">
+                                                    <img *ngIf="file.annotationId" src="../../../assets/images/arrow-down.png" role="button" tabindex="0"
+                                                        [attr.alt]="isArabic ? 'تنزيل الملف' : 'Download file'"
+                                                        [attr.title]="isArabic ? 'تنزيل الملف' : 'Download file'"
+                                                        (click)="downloadAttachment(item, file)"
+                                                        (keydown.enter)="downloadAttachment(item, file)" />
+                                                </span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </div>
                                 </div>
                             </div>
                         </section>

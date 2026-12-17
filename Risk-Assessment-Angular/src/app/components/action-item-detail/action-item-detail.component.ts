@@ -205,11 +205,16 @@ navigateToLinkedAssessment(event: Event): void {
             this.actionItemsList = this.actionItemsList.map((actionItem: any) => {
               if (actionItem) {
                 const files = resp.filter((item: any) => item.responseguid == actionItem.actionItemId) || [];
-                actionItem.attachedFiles = files.map((f: any) => ({
+                // The client's own files (portal owner) are "Attached Documents"; files of any other owner
+                // (inspector, CRM staff, or no owner info) are "Required Documents", download only.
+                const savedFiles = files.map((f: any) => ({
                   name: f.filename,
                   annotationId: f.annotationid,
+                  ownername: f.ownername,
                   isExisting: true,
                 }));
+                actionItem.attachedFiles = savedFiles.filter((f: any) => GlobalConstants.CLIENT_FILE_OWNERS.includes(f.ownername));
+                actionItem.requiredFiles = savedFiles.filter((f: any) => !GlobalConstants.CLIENT_FILE_OWNERS.includes(f.ownername));
               }
               return actionItem;
             });
