@@ -668,16 +668,16 @@ ngOnInit(): void {
             this.route.navigate(['uae-id-mismatch']);
           } else if (decryptedRes?.errorType === 'SMALL_ERROR') {
             // email / UAE ID mismatch: error popup on the login page
-            this.loginErrMsg = "This Service is only for registered users, please contact DIEZ support in order to access the services";
+            this.loginErrMsg = "This Service is only for registered users, please contact DIEZ support at diez_inspection@diez.ae in order to access the services";
             this.isLoginFailed = true;
             this.isUaePassFailed = true;
           } else {
             this.isUaePassFailed = true;
             if (res?.body?.error && res?.body?.error?.errMsg == "User not present") {
               // this.loginErrMsg = "Currently, the portal access is restricted for the UAE PASS user. However please reach out to below team for further review.";
-              this.loginErrMsg = "This Service is only for registered users, please contact DIEZ support in order to access the services";
+              this.loginErrMsg = "This Service is only for registered users, please contact DIEZ support at diez_inspection@diez.ae in order to access the services";
             } else {
-              this.loginErrMsg = "This Service is only for registered users, please contact DIEZ support in order to access the services";
+              this.loginErrMsg = "This Service is only for registered users, please contact DIEZ support at diez_inspection@diez.aein order to access the services";
             }
             // console.warn('Authentication failed or isAuth flag not true:', decryptedRes);
             this.isLoginFailed = true;
