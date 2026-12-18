@@ -185,7 +185,7 @@
 <div class="custom-overlay" *ngIf="isLoginFailed">
     <div class="custom-modal">
         <div class="modal-body text-center">
-            <p>{{loginErrMsg}}</p>
+            <p><ng-container *ngFor="let part of loginErrMsgParts; trackBy: trackByIndex"><strong *ngIf="part.isEmail" class="support-email">{{part.text}}</strong><ng-container *ngIf="!part.isEmail">{{part.text}}</ng-container></ng-container></p>
             <!-- <p *ngIf="isArabic">Currently, the portal access is restricted for the mentioned user. However please reach out to below team for further review.</p> -->
             <button class="btn btn-primary" (click)="closePopup()">
                 <!-- {{ isArabic ? 'إغلاق' : 'Close' }} -->
