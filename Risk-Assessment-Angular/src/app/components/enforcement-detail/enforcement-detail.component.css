@@ -166,7 +166,7 @@ input[type="file"]::-webkit-file-upload-button {
     border: none;
     text-align: left;
     position: relative;
-    z-index: 100;
+    z-index: 1; /* must stay below the upload loader overlay */
     -webkit-appearance: none;
 }
 
