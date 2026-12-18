@@ -24,6 +24,18 @@ export class LoginComponent implements OnInit {
   public verifyOtpForm! : FormGroup;
   public loginErrResp: string = '';
   public loginErrMsg: string = '';
+
+  trackByIndex(index: number): number {
+    return index;
+  }
+
+  /** Splits the error message so any e-mail address in it can be shown in bold. */
+  get loginErrMsgParts(): { text: string; isEmail: boolean }[] {
+    return (this.loginErrMsg || '')
+      .split(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/)
+      .filter(part => part !== '')
+      .map(part => ({ text: part, isEmail: part.includes('@') }));
+  }
   isSubmitted: boolean = false;
   modalRef!: BsModalRef;
   uaePassUrl: string = '';
@@ -677,7 +689,7 @@ ngOnInit(): void {
               // this.loginErrMsg = "Currently, the portal access is restricted for the UAE PASS user. However please reach out to below team for further review.";
               this.loginErrMsg = "This Service is only for registered users, please contact DIEZ support at diez_inspection@diez.ae in order to access the services";
             } else {
-              this.loginErrMsg = "This Service is only for registered users, please contact DIEZ support at diez_inspection@diez.aein order to access the services";
+              this.loginErrMsg = "This Service is only for registered users, please contact DIEZ support at diez_inspection@diez.ae in order to access the services";
             }
             // console.warn('Authentication failed or isAuth flag not true:', decryptedRes);
             this.isLoginFailed = true;

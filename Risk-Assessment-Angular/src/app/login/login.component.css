@@ -119,3 +119,9 @@
     height: 20px;
     fill: #000; /* can set fingerprint color */
   }
+/* Support e-mail inside the login error popup: bold compared to the rest of the text */
+.custom-modal .support-email {
+  font-family: 'Radikal Bold', 'Radikal Medium', sans-serif;
+  font-weight: 700;
+  word-break: break-all;
+}
