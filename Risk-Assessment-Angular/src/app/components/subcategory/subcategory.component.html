@@ -149,6 +149,71 @@
 
                 </div>
 
+                <!-- Attached and Required Documents sit below the upload button and share the width equally -->
+                <div class="doc-cards-row">
+                <!-- Attached Documents: Download for saved files; Modify / Delete only until the assessment is submitted -->
+                <details class="doc-card" [attr.dir]="isArabic ? 'rtl' : 'ltr'"
+                  [attr.open]="ques.showDocuments ? '' : null" (toggle)="onDocumentsToggle($event, ques)">
+                  <summary class="doc-card-title">
+                    <ng-container *ngIf="!isArabic">Attached Documents</ng-container>
+                    <ng-container *ngIf="isArabic">المستندات المرفقة</ng-container>
+                  </summary>
+                  <div *ngIf="ques.showDocuments">
+                    <p *ngIf="ques?.files?.length===0" class="doc-empty">
+                      <ng-container *ngIf="!isArabic">No documents attached.</ng-container>
+                      <ng-container *ngIf="isArabic">لا توجد مستندات مرفقة.</ng-container>
+                    </p>
+                    <ul *ngIf="ques.files && ques.files.length > 0" class="doc-list">
+                      <li *ngFor="let file of ques.files; let i = index" class="doc-row">
+                        <span class="doc-index">{{ i + 1 }}.</span>
+                        <span class="doc-name">{{ file.filename }}</span>
+                        <span class="doc-actions">
+                          <span class="doc-slot">
+                            <img *ngIf="file.isExisting && file.annotationid" src="../../../assets/images/arrow-down.png"
+                              [attr.alt]="isArabic ? 'تنزيل' : 'Download'" [attr.title]="isArabic ? 'تنزيل' : 'Download'"
+                              (click)="download(file.annotationid)" />
+                          </span>
+                          <span class="doc-slot">
+                            <img *ngIf="canShowEditDeleteIcons(file)" src="../../../assets/images/edit.png"
+                              [attr.alt]="isArabic ? 'تعديل' : 'Modify'" [attr.title]="isArabic ? 'تعديل' : 'Modify'"
+                              (click)="triggerFileInputForIndex(i)" />
+                          </span>
+                          <span class="doc-slot">
+                            <img *ngIf="canShowEditDeleteIcons(file)" src="../../../assets/images/delete.png"
+                              [attr.alt]="isArabic ? 'حذف' : 'Delete'" [attr.title]="isArabic ? 'حذف' : 'Delete'"
+                              (click)="deleteFile(i, ques)" />
+                          </span>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </details>
+
+                <!-- Required Documents (from CRM): download only -->
+                <details class="doc-card" [attr.dir]="isArabic ? 'rtl' : 'ltr'" *ngIf="ques.crmFiles && ques.crmFiles.length > 0"
+                  [attr.open]="ques.showCrmDocuments ? '' : null" (toggle)="onCrmDocumentsToggle($event, ques)">
+                  <summary class="doc-card-title">
+                    <ng-container *ngIf="!isArabic">Required Documents</ng-container>
+                    <ng-container *ngIf="isArabic">الملفات المطلوبة</ng-container>
+                  </summary>
+                  <div *ngIf="ques.showCrmDocuments">
+                    <ul class="doc-list">
+                      <li *ngFor="let file of ques.crmFiles; let i = index" class="doc-row">
+                        <span class="doc-index">{{ i + 1 }}.</span>
+                        <span class="doc-name">{{ file.filename }}</span>
+                        <span class="doc-actions">
+                          <span class="doc-slot">
+                            <img src="../../../assets/images/arrow-down.png" [attr.alt]="isArabic ? 'تنزيل' : 'Download'"
+                              [attr.title]="isArabic ? 'تنزيل' : 'Download'" (click)="download(file.annotationid)" />
+                          </span>
+                          <span class="doc-slot"></span>
+                          <span class="doc-slot"></span>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </details>
+                </div>
                 <!-- Validation messages -->
                 <span *ngIf="ques.notesRequired && submitted && (!ques.files || ques.files.length === 0)"
                   class="sizeErr" [ngClass]="isArabic ? 'arabicRightAlign' : ''">
@@ -212,71 +277,6 @@
                   * يمكنك تحميل ما يصل إلى 10 ملفات بصيغة JPEG. أو PDF. على ألا يتجاوز الحجم الإجمالي لجميع الملفات
                   20 ميجابايت.
                 </span>
-              </div>
-              <!-- Attached and Required Documents sit below the upload notes and share the width equally -->
-              <div class="doc-cards-row mt-3">
-              <!-- Attached Documents: Download for saved files; Modify / Delete only until the assessment is submitted -->
-              <details class="doc-card" [attr.dir]="isArabic ? 'rtl' : 'ltr'"
-                [attr.open]="ques.showDocuments ? '' : null" (toggle)="onDocumentsToggle($event, ques)">
-                <summary class="doc-card-title">
-                  <ng-container *ngIf="!isArabic">Attached Documents</ng-container>
-                  <ng-container *ngIf="isArabic">المستندات المرفقة</ng-container>
-                </summary>
-                <div *ngIf="ques.showDocuments">
-                  <p *ngIf="ques?.files?.length===0" class="doc-empty">
-                    <ng-container *ngIf="!isArabic">No documents attached.</ng-container>
-                    <ng-container *ngIf="isArabic">لا توجد مستندات مرفقة.</ng-container>
-                  </p>
-                  <ul *ngIf="ques.files && ques.files.length > 0" class="doc-list">
-                    <li *ngFor="let file of ques.files; let i = index" class="doc-row">
-                      <span class="doc-index">{{ i + 1 }}.</span>
-                      <span class="doc-name">{{ file.filename }}</span>
-                      <span class="doc-actions">
-                        <span class="doc-slot">
-                          <img *ngIf="file.isExisting && file.annotationid" src="../../../assets/images/arrow-down.png"
-                            [attr.alt]="isArabic ? 'تنزيل' : 'Download'" [attr.title]="isArabic ? 'تنزيل' : 'Download'"
-                            (click)="download(file.annotationid)" />
-                        </span>
-                        <span class="doc-slot">
-                          <img *ngIf="canShowEditDeleteIcons(file)" src="../../../assets/images/edit.png"
-                            [attr.alt]="isArabic ? 'تعديل' : 'Modify'" [attr.title]="isArabic ? 'تعديل' : 'Modify'"
-                            (click)="triggerFileInputForIndex(i)" />
-                        </span>
-                        <span class="doc-slot">
-                          <img *ngIf="canShowEditDeleteIcons(file)" src="../../../assets/images/delete.png"
-                            [attr.alt]="isArabic ? 'حذف' : 'Delete'" [attr.title]="isArabic ? 'حذف' : 'Delete'"
-                            (click)="deleteFile(i, ques)" />
-                        </span>
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-              </details>
-
-              <!-- Required Documents (from CRM): download only -->
-              <details class="doc-card" [attr.dir]="isArabic ? 'rtl' : 'ltr'" *ngIf="ques.crmFiles && ques.crmFiles.length > 0"
-                [attr.open]="ques.showCrmDocuments ? '' : null" (toggle)="onCrmDocumentsToggle($event, ques)">
-                <summary class="doc-card-title">
-                  <ng-container *ngIf="!isArabic">Required Documents</ng-container>
-                  <ng-container *ngIf="isArabic">الملفات المطلوبة</ng-container>
-                </summary>
-                <div *ngIf="ques.showCrmDocuments">
-                  <ul class="doc-list">
-                    <li *ngFor="let file of ques.crmFiles; let i = index" class="doc-row">
-                      <span class="doc-index">{{ i + 1 }}.</span>
-                      <span class="doc-name">{{ file.filename }}</span>
-                      <span class="doc-actions">
-                        <span class="doc-slot">
-                          <img src="../../../assets/images/arrow-down.png" [attr.alt]="isArabic ? 'تنزيل' : 'Download'"
-                            [attr.title]="isArabic ? 'تنزيل' : 'Download'" (click)="download(file.annotationid)" />
-                        </span>
-                        <span class="doc-slot"></span>
-                        <span class="doc-slot"></span>
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-              </details>
               </div>
             </ng-container>
             <!-- <ng-container *ngIf="!isView && isChecker && !isResubmit"> -->

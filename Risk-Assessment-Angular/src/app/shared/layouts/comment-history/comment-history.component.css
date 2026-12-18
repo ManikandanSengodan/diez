@@ -55,7 +55,7 @@
 
 .comment-text {
     font-family: 'Radikal Light', sans-serif;
-    font-size: max(12px, 0.9vw);
+    font-size: var(--comment-font-size, max(12px, 0.9vw));
     white-space: pre-wrap;
 }
 

@@ -1222,15 +1222,58 @@ input[type="file"] {
   }
   .upload-popup {
     position: fixed;
-    top: 30%;
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%);
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    transform: translate(-50%, -50%);
+    width: 22vw;
+    min-width: 260px;
+    max-width: 90vw;
+    box-sizing: border-box;
+    background: #fff;
+    padding: 1.6vw 1.8vw;
+    border-radius: 0.8vw;
+    box-shadow: 0 0.6vw 2vw rgba(0, 12, 90, 0.25);
+    text-align: center;
     z-index: 20;
     display: none;
+  }
+  .upload-popup p:first-child {
+    margin: 0 0 1vw;
+    font-family: 'Radikal Medium', sans-serif;
+    font-size: max(13px, 1vw);
+    color: #000C5A;
+  }
+  .upload-popup progress {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100% !important;
+    height: 0.7vw !important;
+    min-height: 8px;
+    border: 0;
+    border-radius: 1vw;
+    background: #E3EDF7;
+    overflow: hidden;
+  }
+  .upload-popup progress::-webkit-progress-bar {
+    background: #E3EDF7;
+    border-radius: 1vw;
+  }
+  .upload-popup progress::-webkit-progress-value {
+    background: #000C5A;
+    border-radius: 1vw;
+    transition: width 0.2s ease;
+  }
+  .upload-popup progress::-moz-progress-bar {
+    background: #000C5A;
+    border-radius: 1vw;
+  }
+  .upload-popup #progressPercent {
+    margin: 0.6vw 0 0 !important;
+    text-align: center !important;
+    font-family: 'Radikal Light', sans-serif;
+    font-size: max(12px, 0.9vw);
+    color: #464646;
   }
   .rtl {
   direction: rtl;
@@ -1336,4 +1379,13 @@ input[type="file"] {
     width: auto;
     max-width: none;
     min-width: 16vw;
+}
+
+/* Comment History text and every Comments box use the same font and size */
+:root {
+   --comment-font-size: max(12px, 0.9vw);
+}
+textarea.form-control.comment {
+   font-family: 'Radikal Light', sans-serif;
+   font-size: var(--comment-font-size);
 }

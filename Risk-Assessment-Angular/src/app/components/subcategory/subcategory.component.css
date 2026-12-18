@@ -265,7 +265,7 @@ input[type="file"]::-webkit-file-upload-button {
     border: none;
     text-align: left;
     position: relative;
-    z-index: 100;
+    z-index: 1; /* must stay below the upload loader overlay */
     -webkit-appearance: none;
 }
 
@@ -365,28 +365,7 @@ input[type="file"]::-webkit-file-upload-button {
   border-radius: 4px;       /* optional rounded corners */
   background: #fff;         /* optional bg color */
 }
-.upload-overlay {
-    position: fixed;
-    top:0; left:0; width:100vw; height:100vh;
-    background: rgba(0,0,0,0.3);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px); /* Safari */
-    display: none;
-    z-index: 10;
-  }
-  .upload-popup {
-    position: fixed;
-    top: 30%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 0 15px rgba(0,0,0,0.3);
-    z-index: 20;
-    display: none;
-  }
-  .comment-history-vertical{
+.comment-history-vertical{
     display: block !important;
     height: 100px !important;
     overflow-y: auto !important;
