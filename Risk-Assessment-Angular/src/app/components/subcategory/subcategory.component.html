@@ -149,6 +149,8 @@
 
                 </div>
 
+                <!-- Attached and Required Documents sit below the upload button and share the width equally -->
+                <div class="doc-cards-row">
                 <!-- Attached Documents: Download for saved files; Modify / Delete only until the assessment is submitted -->
                 <details class="doc-card" [attr.dir]="isArabic ? 'rtl' : 'ltr'"
                   [attr.open]="ques.showDocuments ? '' : null" (toggle)="onDocumentsToggle($event, ques)">
@@ -211,6 +213,7 @@
                     </ul>
                   </div>
                 </details>
+                </div>
                 <!-- Validation messages -->
                 <span *ngIf="ques.notesRequired && submitted && (!ques.files || ques.files.length === 0)"
                   class="sizeErr" [ngClass]="isArabic ? 'arabicRightAlign' : ''">

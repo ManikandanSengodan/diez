@@ -1322,3 +1322,18 @@ input[type="file"] {
    font-size: max(11px, 0.8vw);
    color: #6b6b6b;
 }
+
+/* Attached Documents and Required Documents split the available width equally (Assessment + Action Items) */
+.doc-cards-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1vw;
+    width: 100%;
+}
+.doc-cards-row .doc-card {
+    flex: 0 1 calc(50% - 0.5vw);
+    width: auto;
+    max-width: none;
+    min-width: 16vw;
+}
