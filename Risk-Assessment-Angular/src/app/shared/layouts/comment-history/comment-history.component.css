@@ -4,6 +4,8 @@
 
 .comment-history-title {
     font-family: 'Radikal Medium', sans-serif;
+    /* same size as the Comment / Attachments labels, on every page */
+    font-size: max(12px, 0.9vw);
 }
 
 /* One box, comments separated by a divider line, newest first */
