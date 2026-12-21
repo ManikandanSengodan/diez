@@ -1,7 +1,10 @@
 .fine-cards {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.2rem
+    /* minmax(0, 1fr): columns may shrink below their content width, so the cards never push the page sideways */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    min-width: 0;
+    max-width: 100%
 }
 
 .select-title {
@@ -12,7 +15,10 @@
     background: #F0F7FE;
     border-radius: .2rem;
     padding: 1.1rem;
-    position: relative
+    position: relative;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: break-word
 }
 
 .card-checkbox {
