@@ -69,7 +69,7 @@
                 <div class="action-item-row"
                   *ngFor="let actionItem of (fine?.actionItems?.length ? fine.actionItems : [fine?.mde_actionitem]); let ai = index">
                   <div class="index-circle roman-circle"><span><b>{{ toRoman(ai + 1) }}</b></span></div>
-                  <div class="action-item-text">{{ actionItem?.mde_name || '-' }}</div>
+                  <div class="action-item-text">{{ (isArabic ? (actionItem?.mde_actionitemdescriptionarabic || actionItem?.mde_actionitemdescription || actionItem?.mde_name) : (actionItem?.mde_actionitemdescription || actionItem?.mde_name)) || '-' }}</div>
                 </div>
               </div>
               </div>

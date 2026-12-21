@@ -36,7 +36,7 @@
           <td>
             <ng-container *ngIf="item.actionItems?.length; else noActionItems">
               <div *ngFor="let actionItem of item.actionItems; let ai = index">
-                {{ ai + 1 }}. {{ actionItem?.mde_name }}
+                {{ ai + 1 }}. {{ isArabic ? (actionItem?.mde_actionitemdescriptionarabic || actionItem?.mde_actionitemdescription || actionItem?.mde_name) : (actionItem?.mde_actionitemdescription || actionItem?.mde_name) }}
               </div>
             </ng-container>
             <ng-template #noActionItems>-</ng-template>

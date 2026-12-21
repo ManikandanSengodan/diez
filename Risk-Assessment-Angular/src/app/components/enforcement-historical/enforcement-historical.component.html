@@ -23,7 +23,7 @@
             <td>{{ item.mde_InspectionPlan?.mde_name }}</td>
             <td>
               <div *ngFor="let actionItem of (item.actionItems?.length ? item.actionItems : [item.mde_actionitem])">
-                {{ actionItem?.mde_name }}
+                {{ isArabic ? (actionItem?.mde_actionitemdescriptionarabic || actionItem?.mde_actionitemdescription || actionItem?.mde_name) : (actionItem?.mde_actionitemdescription || actionItem?.mde_name) }}
               </div>
             </td>
             <td>{{ item.mde_Violation?.mde_name }}</td>

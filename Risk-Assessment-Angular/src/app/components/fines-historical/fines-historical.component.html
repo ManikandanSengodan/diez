@@ -23,7 +23,7 @@
           <td>{{ item.mde_InspectionPlan?.mde_AssessmentUnit?.name }}</td>
           <td>
             <div *ngFor="let actionItem of (item.actionItems?.length ? item.actionItems : [item.mde_actionitem]); let ai = index">
-              {{ ai + 1 }}. {{ actionItem?.mde_name }}
+              {{ ai + 1 }}. {{ actionItem?.mde_actionitemdescription || actionItem?.mde_name }}
             </div>
           </td>
           <td>{{ item.mde_Violation?.mde_name }}</td>
@@ -71,7 +71,7 @@
           <td>{{ item.mde_InspectionPlan?.mde_name }}</td>
           <td>
             <div *ngFor="let actionItem of (item.actionItems?.length ? item.actionItems : [item.mde_actionitem]); let ai = index">
-              {{ ai + 1 }}. {{ actionItem?.mde_actionitemarabicname || actionItem?.mde_name }}
+              {{ ai + 1 }}. {{ actionItem?.mde_actionitemdescriptionarabic || actionItem?.mde_actionitemdescription || actionItem?.mde_name }}
             </div>
           </td>
           <td>{{ item.mde_Violation?.mde_name }}</td>
