@@ -175,6 +175,9 @@ export class EnforcementDetailComponent implements OnInit {
       mde_actionitem: {
         ...item?.mde_actionitem,
         mde_name: item?.['actionitem.mde_name'] ?? item?.mde_actionitem?.mde_name,
+        // CRM keeps the action item name in the description fields
+        mde_actionitemdescription: item?.['actionitem.mde_actionitemdescription'] ?? item?.mde_actionitem?.mde_actionitemdescription,
+        mde_actionitemdescriptionarabic: item?.['actionitem.mde_actionitemdescriptionarabic'] ?? item?.mde_actionitem?.mde_actionitemdescriptionarabic,
         mde_actionitemarabicname: item?.['actionitem.mde_actionitemarabicname'] ?? item?.mde_actionitem?.mde_actionitemarabicname,
         mde_actionitemid: item?.['actionitem.mde_actionitemid'] ?? item?.mde_actionitem?.mde_actionitemid,
         mde_clausenumberonactionitem: item?.['actionitem.mde_clausenumberonactionitem'] ?? item?.mde_actionitem?.mde_clausenumberonactionitem,
@@ -252,6 +255,9 @@ export class EnforcementDetailComponent implements OnInit {
         const actionItem = {
           ...rec?.mde_actionitem,
           mde_name: rec?.['actionitem.mde_name'] ?? rec?.mde_actionitem?.mde_name,
+          // CRM keeps the action item name in the description fields
+          mde_actionitemdescription: rec?.['actionitem.mde_actionitemdescription'] ?? rec?.mde_actionitem?.mde_actionitemdescription,
+          mde_actionitemdescriptionarabic: rec?.['actionitem.mde_actionitemdescriptionarabic'] ?? rec?.mde_actionitem?.mde_actionitemdescriptionarabic,
           mde_actionitemid: rec?.['actionitem.mde_actionitemid'] ?? rec?.mde_actionitem?.mde_actionitemid,
           mde_2ndwarningdate: rec?.['actionitem.mde_2ndwarningdate'] ?? rec?.mde_actionitem?.mde_2ndwarningdate,
           mde_3rdwarningdate: rec?.['actionitem.mde_3rdwarningdate'] ?? rec?.mde_actionitem?.mde_3rdwarningdate,

@@ -142,8 +142,8 @@
                       <span><b>{{ toRoman(ai + 1) }}</b></span>
                     </div>
                     <div class="action-item-title" [ngClass]="isArabic ? 'action-item-title-ar rtl' :''">
-                      <span class="font-radikal-light" *ngIf="!isArabic">{{ actionItem?.mde_name }}</span>
-                      <span class="font-radikal-light" *ngIf="isArabic">{{ actionItem?.mde_actionitemarabicname || actionItem?.mde_name }}</span>
+                      <span class="font-radikal-light" *ngIf="!isArabic">{{ actionItem?.mde_actionitemdescription || actionItem?.mde_name }}</span>
+                      <span class="font-radikal-light" *ngIf="isArabic">{{ actionItem?.mde_actionitemdescriptionarabic || actionItem?.mde_actionitemdescription || actionItem?.mde_name }}</span>
                     </div>
                     <!-- fixed-width button column, kept even when there is no button, so every name has the same width -->
                     <div class="resolve-slot">

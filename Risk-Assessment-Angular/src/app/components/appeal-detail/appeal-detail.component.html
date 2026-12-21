@@ -94,7 +94,7 @@
               <span><b>{{ toRoman(ai + 1) }}</b></span>
             </div>
             <div class="action-item-text">
-              <div>{{ actionItem?.mde_name || '-' }}</div>
+              <div>{{ (isArabic ? (actionItem?.mde_actionitemdescriptionarabic || actionItem?.mde_actionitemdescription || actionItem?.mde_name) : (actionItem?.mde_actionitemdescription || actionItem?.mde_name)) || '-' }}</div>
               <div class="clause-number">
                 <ng-container *ngIf="!isArabic">Clause Number:</ng-container>
                 <ng-container *ngIf="isArabic">رقم البند:</ng-container>
