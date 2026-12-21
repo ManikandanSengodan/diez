@@ -198,8 +198,8 @@
                   </div>
                   <div class="warning-line">
                     <b>{{ isArabic ? 'العقوبة:' : 'Penalty:' }}</b>
-                    <ng-container *ngIf="w.level === 1">{{ isArabic ? 'إنذار كتابي' : 'Written warning' }}</ng-container>
-                    <ng-container *ngIf="w.level !== 1">{{ (w.penaltyAmount || 0) | number:'1.0-2' }} {{ isArabic ? 'درهم' : 'AED' }}</ng-container>
+                    <ng-container *ngIf="w.level === 1 && !(w.penaltyAmount > 0)">{{ isArabic ? 'إنذار كتابي' : 'Written warning' }}</ng-container>
+                    <ng-container *ngIf="w.level !== 1 || w.penaltyAmount > 0">{{ (w.penaltyAmount || 0) | number:'1.0-2' }} {{ isArabic ? 'درهم' : 'AED' }}</ng-container>
                   </div>
                   <div class="warning-line">
                     <b>{{ isArabic ? 'تاريخ الإصدار:' : 'Issued Date:' }}</b>

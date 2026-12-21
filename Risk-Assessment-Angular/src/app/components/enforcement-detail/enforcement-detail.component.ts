@@ -418,7 +418,7 @@ export class EnforcementDetailComponent implements OnInit {
       {
         level: 1,
         titleEn: 'Warning 1', titleAr: 'الإنذار الأول',
-        penaltyAmount: null,
+        penaltyAmount: Number(enf?.mde_Violation?.mde_1stwarningfines) || 0, // empty in CRM = 0
         issuedDate: actionItem?.mde_1stwarningdate,
         remediationDeadline: addDays(actionItem?.mde_2ndwarningdate, -1), // day before Warning 2
         appealApplicable: true,
@@ -448,7 +448,10 @@ export class EnforcementDetailComponent implements OnInit {
       ...w,
       isIssued: w.level <= currentLevel,
       isCurrent: w.level === currentLevel, // the warning the enforcement is on now (red badge)
-      remediationStatus,
+      // Warning 1 with no penalty (0 / empty) has nothing to invoice
+      remediationStatus: (w.level === 1 && !(Number(w.penaltyAmount) > 0))
+        ? (this.isArabic ? 'غير منطبق' : 'Not Applicable')
+        : remediationStatus,
       appealDeadline: w.appealApplicable ? addDays(w.issuedDate, 30) : null
     }));
   }
