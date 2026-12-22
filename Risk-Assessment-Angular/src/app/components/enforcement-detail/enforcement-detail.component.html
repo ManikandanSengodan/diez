@@ -210,7 +210,7 @@
                     <ng-container *ngIf="w.level !== 3">{{ w.remediationDeadline ? (w.remediationDeadline | date:'dd/MM/yyyy') : '-' }}</ng-container>
                     <ng-container *ngIf="w.level === 3">{{ isArabic ? 'الشطب' : 'Strike Off' }}</ng-container>
                   </div>
-                  <div class="warning-line">
+                  <div class="warning-line appeal-deadline-line">
                     <b>{{ isArabic ? 'الموعد النهائي للتظلّم:' : 'Appeal deadline:' }}</b>
                     <ng-container *ngIf="!w.appealApplicable">{{ isArabic ? 'غير منطبق' : 'Not applicable' }}</ng-container>
                     <ng-container *ngIf="w.appealApplicable">{{ w.appealDeadline ? (w.appealDeadline | date:'dd/MM/yyyy') : (isArabic ? '30 يوماً من تاريخ الإصدار' : '30 Days from Issuance Date') }}</ng-container>
@@ -228,10 +228,12 @@
                     <ng-container *ngIf="!isArabic">
                       All remediation action items must be completed by the specified deadline to avoid the issuance of subsequent warnings.
                       The option to submit an appeal will become available once the related remediation action items have been completed.
+                      The appeal must be submitted within thirty (30) days from the warning issuance date.
                     </ng-container>
                     <ng-container *ngIf="isArabic">
                       يجب استكمال جميع بنود إجراءات المعالجة قبل الموعد النهائي المحدد لتجنب إصدار إنذارات لاحقة.
                       سيتاح خيار تقديم التظلّم بعد استكمال بنود إجراءات المعالجة ذات الصلة.
+                      يجب تقديم التظلّم خلال ثلاثين (30) يوماً من تاريخ إصدار الإنذار.
                     </ng-container>
                   </div>
                 </div>

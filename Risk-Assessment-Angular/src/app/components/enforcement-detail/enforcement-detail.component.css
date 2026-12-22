@@ -579,3 +579,9 @@ a.resolve-btn {
 .enforcement-attachments {
     width: 100%;
 }
+
+/* Appeal deadline label and value in red */
+.warning-line.appeal-deadline-line,
+.warning-line.appeal-deadline-line b {
+    color: #df1831;
+}
