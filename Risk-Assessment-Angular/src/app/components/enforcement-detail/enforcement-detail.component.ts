@@ -377,16 +377,30 @@ export class EnforcementDetailComponent implements OnInit {
     return total;
   }
 
-  // Status shown in the violation block comes from the card's action items, not from the CRM enforcement status:
-  //  - all action items Under Review  -> Closed
-  //  - some Under Review, some not    -> In Progress
-  //  - none Under Review              -> Pending
+  // Action item status Closed (755020004): accepted by the inspector
+  isActionItemClosed(actionItem: any): boolean {
+    return Number(actionItem?.mde_actionitemstatus) === 755020004;
+  }
+
+  // "Remediation Action Items Status" in the violation block comes from the card's action items, not from the CRM
+  // enforcement status. Done = Closed or Under Review; every other status (incl. Returned by Inspector) = Pending.
+  //  - no Pending items, any Under Review  -> Under Review
+  //  - no Pending items, all Closed        -> Closed
+  //  - some Pending, some done             -> In Progress
+  //  - all Pending                         -> Pending
+  //  - no action items                     -> -
   getActionItemBasedStatus(enforcement: any): string {
     const items = (enforcement?.actionItems || []).filter((ai: any) => ai?.mde_actionitemid || ai?.mde_name);
     if (!items.length) return '-';
     const underReview = items.filter((ai: any) => this.isActionItemUnderReview(ai)).length;
-    if (underReview === items.length) return this.isArabic ? 'مغلق' : 'Closed';
-    if (underReview > 0) return this.isArabic ? 'قيد التنفيذ' : 'In Progress';
+    const closed = items.filter((ai: any) => this.isActionItemClosed(ai)).length;
+    const pending = items.length - underReview - closed;
+    if (pending === 0) {
+      return underReview > 0
+        ? (this.isArabic ? 'قيد المراجعة' : 'Under Review')
+        : (this.isArabic ? 'مغلق' : 'Closed');
+    }
+    if (underReview + closed > 0) return this.isArabic ? 'قيد التنفيذ' : 'In Progress';
     return this.isArabic ? 'قيد الانتظار' : 'Pending';
   }
 
